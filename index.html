@@ -236,7 +236,7 @@ function dw(d){return DW[new Date(Y,M,d).getDay()]}
 function isW(d){const x=new Date(Y,M,d).getDay();return x===0||x===6}
 function F(n){return n?Number(n).toLocaleString('ru-RU'):'0'}
 function N(el){return parseFloat(String(el?.value||'0').replace(/\s/g,'').replace(',','.'))||0}
-function rate(role,hrs){if(!hrs||hrs<=0)return 0;const r=RATES[role]||RATES.ast;return Math.round(r[7]+(hrs-7)*(r[10]-r[7])/3)}
+function rate(role,hrs){if(!hrs||hrs<=0)return 0;const r=RATES[role]||RATES.ast;const OT=250;if(hrs<=7)return Math.round(r[7]/7*hrs);if(hrs<=10)return Math.round(r[7]+(hrs-7)*(r[10]-r[7])/3);return Math.round(r[10]+(hrs-10)*OT)}
 function ById(id){if(id==='muhammad')return{id:'muhammad',n:'Мухаммад',r:'',badge:'bx'};return E.find(e=>e.id===id)}
 
 function dayOpts(){let h='<option value="">—</option>';for(let d=1;d<=DAYS;d++)h+=`<option value="${d}">${String(d).padStart(2,'0')}.${mm()}</option>`;return h}
@@ -1601,10 +1601,11 @@ document.getElementById('s9').innerHTML=`
  <li>✅ На вкладке «Зарплата» подтягиваются количество смен, часы и базовая ставка</li>
 </ul>
 
-<p style="font-weight:700;margin:14px 0 6px">Про часы и ставки:</p>
+<p style="font-weight:700;margin:14px 0 6px">Про часы и ставки (3 уровня):</p>
 <ul style="margin-left:20px;line-height:2">
- <li><b>Админ 7ч</b> = 1 500₽, <b>Админ 10ч</b> = 1 900₽</li>
- <li><b>Ассистент 7ч</b> = 1 200₽, <b>Ассистент 10ч</b> = 1 650₽</li>
+ <li><b>До 7ч:</b> Админ — 214₽/ч (7ч = 1 500₽), Ассистент — 171₽/ч (7ч = 1 200₽)</li>
+ <li><b>7–10ч:</b> Админ — +133₽/ч сверх 7ч (10ч = 1 900₽), Ассистент — +150₽/ч (10ч = 1 650₽)</li>
+ <li><b>10+ч:</b> +250₽/ч для обеих ролей сверх 10ч</li>
  <li>Ставка определяется <b>ролью в этот день</b>, а не должностью сотрудника</li>
 </ul>
 </div>
@@ -1668,7 +1669,7 @@ document.getElementById('s9').innerHTML=`
 <p style="font-weight:700;margin:14px 0 6px">Что подтягивается автоматически:</p>
 <ul style="margin-left:20px;line-height:2">
  <li><b>Смен</b> — из графика</li>
- <li><b>Базовая</b> — сумма ставок за каждый рабочий день (роль × часы; можно вводить любое кол-во часов, расчёт пропорциональный)</li>
+ <li><b>Базовая</b> — сумма ставок за каждый рабочий день (3 уровня: до 7ч пропорционально, 7–10ч по доп. ставке, 10+ч по 250₽/ч сверху)</li>
  <li><b>Полы</b> — количество уборок (полы) из KPI × 200₽</li>
  <li><b>Пылесос</b> — количество уборок (пылесос) из KPI × 100₽</li>
  <li><b>KPI бонус</b> — количество оценок 5/5 × 200₽</li>
