@@ -1,0 +1,2723 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>YES VR — Управление ареной</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#f0f2f5;--card:#fff;--blue:#2563eb;--green:#16a34a;--red:#dc2626;--amber:#d97706;--purple:#7c3aed;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--light:#f8fafc;--row2:#f8fafc}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+
+/* ─── HEADER ─── */
+.hdr{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:16px 20px 0;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:10px}
+.logo{font-size:22px;font-weight:800;letter-spacing:1.5px}.logo span{color:#EAB308}
+.hdr-info{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{padding:5px 14px;border-radius:16px;font-size:13px;font-weight:700}
+.pill-b{background:rgba(234,179,8,.2);color:#FACC15}
+.tabs{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:3px;padding-bottom:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:11px 18px;border-radius:10px 10px 0 0;cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap;background:rgba(255,255,255,.07);color:rgba(255,255,255,.5);border:none;user-select:none;transition:.15s}
+.tab:hover{background:rgba(255,255,255,.15);color:#fff}
+.tab.on{background:var(--bg);color:var(--text);font-weight:800;border-top:3px solid #EAB308}
+
+/* ─── CONTENT ─── */
+.cnt{padding:20px;max-width:1500px;margin:0 auto}
+.sh{display:none;animation:fi .25s}.sh.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+
+/* ─── CARDS ─── */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px;align-items:start}
+.cd{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,.06);border-left:5px solid var(--border)}
+.cd .lb{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:800;margin-bottom:6px;text-align:center}
+.cd .vl{font-size:28px;font-weight:900;line-height:1.1;text-align:center}
+.cd .sb{font-size:12px;color:var(--muted);margin-top:4px;text-align:center}
+.cb{border-color:var(--blue)!important}.cb .vl{color:var(--blue)}
+.cg{border-color:var(--green)!important}.cg .vl{color:var(--green)}
+.cr{border-color:var(--red)!important}.cr .vl{color:var(--red)}
+.ca{border-color:var(--amber)!important}.ca .vl{color:var(--amber)}
+.cp{border-color:var(--purple)!important}.cp .vl{color:var(--purple)}
+
+/* ─── TABLE ─── */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:20px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{background:#f1f5f9;font-weight:800;text-align:left;padding:10px 12px;border-bottom:2px solid var(--border);white-space:nowrap;position:sticky;top:0;z-index:5;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tbody tr:nth-child(even) td{background:var(--row2)}
+tbody tr:hover td{background:#eef2ff}
+.sep td{background:#dbeafe!important;font-weight:800;color:var(--blue);font-size:13px;text-transform:uppercase;letter-spacing:.5px;padding:12px}
+.trow td{font-weight:800;background:#e0f2fe!important;border-top:3px solid #93c5fd;font-size:15px}
+.trow-g td{font-weight:800;background:#dcfce7!important;border-top:3px solid #86efac;font-size:15px}
+.wk{color:var(--red);font-weight:700}
+
+/* ─── INPUTS ─── */
+.ci{border:none;background:transparent;font:inherit;color:inherit;width:100%;padding:4px 6px;outline:none;border-radius:6px;transition:.15s;font-size:14px}
+.ci:focus{background:#eff6ff;box-shadow:inset 0 0 0 2px var(--blue)}
+.ci-n{text-align:right;width:90px}
+.ci-w{width:100%}
+.ci-s{width:65px;text-align:center}
+.ci-xs{width:55px;text-align:center;font-size:12px;padding:2px}
+select.ci{cursor:pointer;padding:5px 6px;min-width:95px}
+input[type=checkbox].ck{width:24px;height:24px;accent-color:var(--green);cursor:pointer;vertical-align:middle}
+.badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:800}
+.bg{background:#dcfce7;color:#166534}.by{background:#fef9c3;color:#854d0e}.br{background:#fecaca;color:#991b1b}.bb{background:#dbeafe;color:#1e40af}.bx{background:#f1f5f9;color:#475569}
+
+/* ─── SECTION ─── */
+.st{font-size:18px;font-weight:800;margin:24px 0 12px;color:#1e293b;display:flex;align-items:center;gap:10px}.st:first-child{margin-top:0}
+.note{background:#eff6ff;border-left:5px solid var(--blue);padding:14px 18px;border-radius:0 10px 10px 0;font-size:14px;color:#1e40af;margin-bottom:18px;line-height:1.6}
+.note-g{background:#f0fdf4;border-color:var(--green);color:#166534}
+
+/* ─── BUTTONS ─── */
+.btn{padding:10px 20px;border:none;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;font-size:14px;transition:.15s}
+.btn-b{background:var(--blue);color:#fff}.btn-b:hover{background:#1d4ed8}
+.btn-g{background:var(--green);color:#fff}.btn-g:hover{background:#15803d}
+.btn-r{background:#fef2f2;color:var(--red);border:1.5px solid #fecaca}.btn-r:hover{background:#fecaca}
+.btn-sm{padding:6px 12px;font-size:13px}
+.bg-act{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+
+/* ─── REPORTS ─── */
+.rb{background:var(--card);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.rb h3{font-size:15px;font-weight:800;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--border)}
+.rb textarea{width:100%;min-height:50px;border:2px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;resize:vertical;outline:none}
+.rb textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+
+/* ─── CHART ─── */
+.cw{background:var(--card);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.cw h3{font-size:15px;font-weight:800;margin-bottom:14px}
+canvas{width:100%;max-width:100%;display:block}
+.r{text-align:right}
+.save-i{font-size:12px;opacity:.5;color:#FACC15;margin-left:8px}
+
+/* ─── SCHEDULE CARDS ─── */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:20px}
+.sday{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 2px 6px rgba(0,0,0,.06);border:2px solid transparent;transition:.15s}
+.sday-we{background:#fefbf3;border-color:#fde68a}
+.sday-td{border-color:var(--blue)!important;box-shadow:0 2px 14px rgba(37,99,235,.2)}
+.sday-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;border-bottom:1.5px solid var(--border);padding-bottom:8px}
+.sday-n{font-size:24px;font-weight:900;color:#0f172a;min-width:36px}
+.sday-dw{font-weight:700;font-size:14px;color:var(--muted)}.sday-we .sday-dw{color:var(--red)}
+.sday-per{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:#dbeafe;color:#1e40af;margin-left:auto}
+.sday-slot{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.sday-slot label{font-size:11px;font-weight:700;color:var(--muted);min-width:52px;text-transform:uppercase;letter-spacing:.3px}
+.sday-slot select.ci{flex:1;min-width:80px}
+.sday-note{border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;width:100%;margin-top:6px;outline:none;background:#fff;transition:.15s}
+.sday-note:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.sday-add{border:1.5px dashed var(--border);background:transparent;color:var(--muted);padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;width:100%;margin-top:4px;transition:.15s}
+.sday-add:hover{border-color:var(--blue);color:var(--blue);background:#eff6ff}
+.t2s-row{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card);border-radius:10px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);flex-wrap:wrap}
+.t2s-row label{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+
+/* ─── MOBILE ─── */
+@media(max-width:768px){
+ .hdr{padding:12px 14px 0}.logo{font-size:18px}.cnt{padding:12px}
+ .tab{padding:9px 12px;font-size:13px}.cards{grid-template-columns:repeat(2,1fr);gap:8px}
+ .cd{padding:14px}.cd .vl{font-size:22px}table{font-size:13px}td,thead th{padding:8px 8px}
+ .st{font-size:16px}.note{font-size:13px;padding:10px 14px}.ci-n{width:70px}
+ .sgrid{grid-template-columns:1fr}.sday-n{font-size:20px}
+}
+@media(max-width:420px){.cards{grid-template-columns:1fr}}
+/* ─── AUTH OVERLAY ─── */
+.auth-overlay{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#0f172a,#1e293b);display:flex;align-items:center;justify-content:center}
+.auth-box{background:#fff;border-radius:16px;padding:40px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+.auth-box h1{font-size:28px;margin-bottom:6px;color:#0f172a}.auth-box h1 span{color:#EAB308}
+.auth-box p{color:#64748b;margin-bottom:24px;font-size:14px}
+.auth-box input{width:100%;padding:14px;border:2px solid #e2e8f0;border-radius:10px;font-size:16px;text-align:center;margin-bottom:14px;outline:none;transition:.2s}
+.auth-box input:focus{border-color:#EAB308}
+.auth-box button{width:100%;padding:14px;background:#EAB308;color:#0f172a;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:.2s}
+.auth-box button:hover{background:#CA8A04}
+.auth-err{color:#dc2626;font-size:13px;font-weight:700;margin-top:8px;display:none}
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН АВТОРИЗАЦИИ -->
+<div class="auth-overlay" id="authOverlay">
+ <div class="auth-box">
+  <h1>YES <span>VR</span></h1>
+  <p>Управление ареной</p>
+  <input type="password" id="authPwd" placeholder="Введите пароль" onkeydown="if(event.key==='Enter')doAuth()">
+  <button onclick="doAuth()">Войти</button>
+  <div class="auth-err" id="authErr">Неверный пароль</div>
+ </div>
+</div>
+
+<div class="hdr" id="mainApp" style="display:none">
+ <div class="hdr-top">
+  <div class="logo">YES <span>VR</span></div>
+  <div class="hdr-info" style="flex-wrap:wrap;gap:6px">
+   <span class="pill pill-b" id="mPill">Февраль 2026</span>
+   <button class="btn btn-g btn-sm" onclick="recalcAll()" title="Пересчитать">🔄</button>
+   <button class="btn btn-sm" style="background:#334155;color:#fff" onclick="exportBackup()" title="Сохранить копию данных">💾 Копия</button>
+   <button class="btn btn-sm" style="background:#475569;color:#fff" onclick="document.getElementById('impF').click()" title="Загрузить копию данных">📂</button>
+   <button class="btn btn-sm" style="background:#7c3aed;color:#fff" onclick="dlMonthReport()" title="Скачать полный отчёт за месяц">📥 Отчёт</button>
+   <button class="btn btn-sm" id="nxBtn" style="background:#64748b;color:#fff;opacity:.5" onclick="switchMonth()" disabled title="Перейти на следующий месяц (после скачивания отчёта)">➡️ След.</button>
+   <span class="save-i" id="svI">✓</span>
+   <span id="cloudWarn" style="display:none;font-size:11px;color:#f59e0b;background:#451a03;padding:3px 8px;border-radius:6px;cursor:pointer" onclick="showTab(9)" title="Облако не настроено — данные только в этом браузере. Нажмите для инструкции.">⚠ только localStorage</span>
+  </div>
+ </div>
+ <div class="tabs" id="tabs"></div>
+</div>
+<input type="file" id="impF" accept=".json" style="display:none" onchange="importBackup(this)">
+
+<div class="cnt" id="mainCnt" style="display:none">
+ <div class="sh on" id="s0"></div>
+ <div class="sh" id="s1"></div>
+ <div class="sh" id="s2"></div>
+ <div class="sh" id="s3"></div>
+ <div class="sh" id="s4"></div>
+ <div class="sh" id="s5"></div>
+ <div class="sh" id="s6"></div>
+ <div class="sh" id="s7"></div>
+ <div class="sh" id="s8"></div>
+ <div class="sh" id="s9"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// CLOUD CONFIG — заполните после регистрации на jsonbin.io
+// ════════════════════════════════════════════════════
+const CLOUD_API_KEY = '$2a$10$7rTCTkOsBT.sJP.Q3IbZ8.BS9q3.byHucq1U6TzigB1YHOeGh4UTS';
+const CLOUD_BIN_ID  = '69a7403cae596e708f5c03ca';
+const CLOUD_URL     = 'https://api.jsonbin.io/v3/b/' + CLOUD_BIN_ID;
+const DASH_PASSWORD = 'yesvr2026';                        // пароль для входа в дашборд
+const CLOUD_ENABLED = CLOUD_API_KEY.length > 20 && CLOUD_BIN_ID.length > 10 && CLOUD_API_KEY.startsWith('$2a'); // автоопределение
+
+// ════════════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════════════
+function doAuth(){
+ var pwd=document.getElementById('authPwd').value;
+ if(pwd===DASH_PASSWORD){
+  sessionStorage.setItem('yesvr_auth','1');
+  showApp();
+ } else {
+  document.getElementById('authErr').style.display='block';
+  document.getElementById('authPwd').value='';
+  document.getElementById('authPwd').focus();
+ }
+}
+function showApp(){
+ document.getElementById('authOverlay').style.display='none';
+ document.getElementById('mainApp').style.display='';
+ document.getElementById('mainCnt').style.display='';
+ startApp();
+}
+// При загрузке проверяем sessionStorage
+if(sessionStorage.getItem('yesvr_auth')==='1'){
+ document.getElementById('authOverlay').style.display='none';
+ document.getElementById('mainApp').style.display='';
+ document.getElementById('mainCnt').style.display='';
+}
+
+// ════════════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════════════
+let Y=2026,M=1,DAYS=28;const TAXI_B=4000;
+const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MNR=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+function mLabel(){return MN[M]+' '+Y}
+function mm(){return String(M+1).padStart(2,'0')}
+function getWeeks(){const w=[];let s=1;while(s<=DAYS){const e=Math.min(s+6,DAYS);w.push({n:w.length+1,l:String(s).padStart(2,'0')+'–'+String(e).padStart(2,'0')+'.'+mm()});s=e+1;}return w}
+const DW=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const E=[
+ {id:'rajab',n:'Раджаб',r:'Ст.Админ',badge:'bg',fix:1},
+ {id:'roma',n:'Рома',r:'Админ',badge:'bb'},
+ {id:'islam',n:'Ислам',r:'Универсал',badge:'bx'},
+ {id:'deni',n:'Дэни',r:'Универсал',badge:'bx'},
+ {id:'adam_p',n:'Адам П.',r:'Св.график',badge:'bx'},
+ {id:'adam_ch',n:'Адам Ч.',r:'Св.график',badge:'bx'}
+];
+const ENF=E.filter(e=>!e.fix);
+const RATES={adm:{7:1500,10:1900},ast:{7:1200,10:1650}};
+
+// ── helpers ──
+function dw(d){return DW[new Date(Y,M,d).getDay()]}
+function isW(d){const x=new Date(Y,M,d).getDay();return x===0||x===6}
+function F(n){return n?Number(n).toLocaleString('ru-RU'):'0'}
+function N(el){return parseFloat(String(el?.value||'0').replace(/\s/g,'').replace(',','.'))||0}
+function rate(role,hrs){if(!hrs||hrs<=0)return 0;const r=RATES[role]||RATES.ast;return Math.round(r[7]+(hrs-7)*(r[10]-r[7])/3)}
+function ById(id){if(id==='muhammad')return{id:'muhammad',n:'Мухаммад',r:'',badge:'bx'};return E.find(e=>e.id===id)}
+
+function dayOpts(){let h='<option value="">—</option>';for(let d=1;d<=DAYS;d++)h+=`<option value="${d}">${String(d).padStart(2,'0')}.${mm()}</option>`;return h}
+function empAll(){return'<option value="">—</option>'+E.map(e=>`<option value="${e.id}">${e.n}</option>`).join('')}
+function empNf(){return'<option value="">—</option>'+ENF.map(e=>`<option value="${e.id}">${e.n}</option>`).join('')}
+function empAllInc(){return empAll()+'<option value="muhammad">Мухаммад</option>';}
+function roleOpt(){return'<option value="ast">Асс</option><option value="adm">Адм</option>'}
+function routeOpt(){return'<option value="">—</option><option value="t1t2">Т1 → Т2</option><option value="t2t1">Т2 → Т1</option><option value="t2end">Т2 → Конец (+200₽)</option>'}
+
+// ════════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════════
+const TAB_NAMES=['📅 График','⭐ KPI','💰 Касса','💳 Зарплата','🚕 Такси','📝 Отчёты','📊 Неделя','📈 Графики','🔐 Сейф','📖 Инструкция'];
+let cur=0;
+function initTabs(){
+ const box=document.getElementById('tabs');
+ box.innerHTML=TAB_NAMES.map((t,i)=>`<div class="tab${i===0?' on':''}" onclick="go(${i})">${t}</div>`).join('');
+}
+function go(i){
+ cur=i;
+ document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+ document.querySelectorAll('.sh').forEach((s,j)=>s.classList.toggle('on',j===i));
+ document.querySelectorAll('.tab')[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+ if(i===7)drawCharts();
+ if(i===9&&!document.getElementById('s9').innerHTML)renderInstructions();
+ window.scrollTo({top:0});
+}
+
+// ════════════════════════════════════════════════════
+// SHARED STATE
+// ════════════════════════════════════════════════════
+let shiftData={}; // {empId: {p1:{shifts:[{day,role,hrs}],t2s:0}, p2:{...}}}
+let kpiData={};   // {empId: {p1:{sh,tot,f5,lo,cl}, p2:{...}}}
+let t2EndRides={}; // {empId: {p1: count, p2: count}} — rides with "+200"
+// kpiSuppressed removed: syncKpi now only runs on schedule changes
+
+// ════════════════════════════════════════════════════
+// RECALC ALL — master function
+// ════════════════════════════════════════════════════
+function recalcAll(){
+ var _scrollY=window.scrollY;
+ calcShifts();
+ renderShiftSum();
+ syncKpi();
+ calcKpiData();
+ renderKpiSum();
+ syncT2Cash();
+ recalcCash();
+ calcT2EndRides();
+ autoFillSal();
+ recalcTaxi();
+ syncDaily();
+ syncWeeklyRev();
+ recalcSafe();
+ if(cur===7)drawCharts();
+ save();
+ requestAnimationFrame(function(){window.scrollTo(0,_scrollY);});
+}
+
+// Облегчённый пересчёт: только KPI→зарплата→отчёты (без syncKpi и графика смен)
+function recalcKpiOnly(){
+ var _scrollY=window.scrollY;
+ calcKpiData();
+ renderKpiSum();
+ calcT2EndRides();
+ autoFillSal();
+ syncDaily();
+ syncWeeklyRev();
+ recalcSafe();
+ if(cur===7)drawCharts();
+ save();
+ requestAnimationFrame(function(){window.scrollTo(0,_scrollY);});
+}
+
+// ════════════════════════════════════════════════════
+// SHEET 0: SCHEDULE
+// ════════════════════════════════════════════════════
+let t2SchRows=[],t2SchId=0;
+
+function renderSchedule(){
+ t2SchRows=[];t2SchId=0;
+ var _td=new Date(),_isCur=(_td.getFullYear()===Y&&_td.getMonth()===M),_todayD=_isCur?_td.getDate():0;
+ var h='<div class="st">📅 График смен — '+mLabel()+'</div>';
+ h+='<div class="note">Каждый день — карточка. Третий сотрудник на Т1 добавляется кнопкой «+ Доп.». Точка 2 — отдельно внизу.</div>';
+ h+='<div class="st" style="font-size:15px">▸ Период 1: 01–15 '+MNR[M]+'</div><div class="sgrid">';
+ for(var d=1;d<=15;d++) h+=dayCard(d,isW(d),d===_todayD);
+ h+='</div>';
+ h+='<div class="st" style="font-size:15px">▸ Период 2: 16–'+DAYS+' '+MNR[M]+'</div><div class="sgrid">';
+ for(var d=16;d<=DAYS;d++) h+=dayCard(d,isW(d),d===_todayD);
+ h+='</div>';
+ h+='<div class="st">📋 Сводка смен</div><div id="shSum"></div>';
+ h+='<div class="st">📍 Смены на Точке 2</div>';
+ h+='<div class="note">Добавляйте вручную по мере необходимости. Записи в «Кассе Т2» создадутся автоматически.</div>';
+ h+='<div class="bg-act"><button class="btn btn-b" onclick="addT2Sch()">+ Добавить смену Т2</button></div>';
+ h+='<div class="tw"><table><thead><tr><th>День</th><th>Сотрудник 1</th><th>Роль</th><th>Сотрудник 2</th><th>Роль</th><th>Часы</th><th>Заметка</th><th></th></tr></thead><tbody id="t2SchTb"></tbody></table></div>';
+ document.getElementById('s0').innerHTML=h;
+}
+
+function dayCard(d,we,td){
+ return '<div class="sday'+(we?' sday-we':'')+(td?' sday-td':'')+'">'
+  +'<div class="sday-hd"><span class="sday-n">'+String(d).padStart(2,'0')+'</span>'
+  +'<span class="sday-dw">'+dw(d)+'</span>'
+  +(d===1?'<span class="sday-per">П1</span>':'')+(d===16?'<span class="sday-per">П2</span>':'')
+  +'</div>'
+  +'<div class="sday-slot"><label>Админ</label>'
+  +'<select class="ci" id="sa_'+d+'" onchange="recalcAll()">'+empAll()+'</select>'
+  +'<input type="number" class="ci ci-xs" id="sha_'+d+'" onchange="recalcAll()" value="10" min="0" max="12" style="width:45px"></div>'
+  +'<div class="sday-slot"><label>Ассист.</label>'
+  +'<select class="ci" id="ss_'+d+'" onchange="recalcAll()">'+empAll()+'</select>'
+  +'<input type="number" class="ci ci-xs" id="shs_'+d+'" onchange="recalcAll()" value="7" min="0" max="12" style="width:45px"></div>'
+  +'<div class="sday-slot" id="sxw_'+d+'" style="display:none"><label>Доп.</label>'
+  +'<select class="ci" id="sx_'+d+'" onchange="recalcAll()">'+empAll()+'</select>'
+  +'<select class="ci ci-xs" id="srx_'+d+'" onchange="recalcAll()">'+roleOpt()+'</select>'
+  +'<input type="number" class="ci ci-xs" id="shx_'+d+'" onchange="recalcAll()" value="7" min="0" max="12" style="width:45px">'
+  +'<button class="btn btn-r btn-sm" onclick="hideExt('+d+')" style="padding:2px 8px;font-size:11px">✕</button></div>'
+  +'<button class="sday-add" id="sxb_'+d+'" onclick="showExt('+d+')">+ Доп. сотрудник</button>'
+  +'<input type="text" class="sday-note" id="sn_'+d+'" placeholder="Заметки...">'
+  +'</div>';
+}
+
+function showExt(d){document.getElementById('sxw_'+d).style.display='flex';document.getElementById('sxb_'+d).style.display='none';}
+function hideExt(d){document.getElementById('sxw_'+d).style.display='none';document.getElementById('sxb_'+d).style.display='';document.getElementById('sx_'+d).value='';document.getElementById('shx_'+d).value='7';recalcAll();}
+
+function addT2Sch(data){
+ var r=data||{day:'',emp1:'',role1:'ast',emp2:'',role2:'ast',hrs:'7',note:''};
+ var id=t2SchId++;t2SchRows.push(id);
+ var tb=document.getElementById('t2SchTb');if(!tb)return;
+ var tr=document.createElement('tr');tr.id='t2sr_'+id;
+ tr.innerHTML='<td><select class="ci ci-s" id="t2sd_'+id+'" onchange="sortT2Sch();recalcAll()">'+dayOpts()+'</select></td>'
+  +'<td><select class="ci" id="t2se1_'+id+'" onchange="recalcAll()">'+empAll()+'</select></td>'
+  +'<td><select class="ci ci-xs" id="t2sr1_'+id+'" onchange="recalcAll()">'+roleOpt()+'</select></td>'
+  +'<td><select class="ci" id="t2se2_'+id+'" onchange="recalcAll()">'+empAll()+'</select></td>'
+  +'<td><select class="ci ci-xs" id="t2sr2_'+id+'" onchange="recalcAll()">'+roleOpt()+'</select></td>'
+  +'<td><input type="number" class="ci ci-xs" id="t2sh_'+id+'" onchange="recalcAll()" value="'+(r.hrs||7)+'" min="0" max="12" style="width:45px"></td>'
+  +'<td><input class="ci ci-w" id="t2sn_'+id+'" value="'+(r.note||'')+'" placeholder="Заметки..." style="min-width:90px"></td>'
+  +'<td><button class="btn btn-r btn-sm" onclick="delT2Sch('+id+')">✕</button></td>';
+ tb.appendChild(tr);
+ if(r.day)document.getElementById('t2sd_'+id).value=r.day;
+ if(r.emp1)document.getElementById('t2se1_'+id).value=r.emp1;
+ if(r.role1)document.getElementById('t2sr1_'+id).value=r.role1;
+ if(r.emp2)document.getElementById('t2se2_'+id).value=r.emp2;
+ if(r.role2)document.getElementById('t2sr2_'+id).value=r.role2;
+ if(r.hrs)document.getElementById('t2sh_'+id).value=r.hrs;
+ sortT2Sch();
+}
+function delT2Sch(id){document.getElementById('t2sr_'+id)?.remove();t2SchRows=t2SchRows.filter(function(x){return x!==id;});recalcAll();}
+function sortT2Sch(){
+ var tb=document.getElementById('t2SchTb');if(!tb)return;
+ var rows=[...tb.querySelectorAll('tr')];
+ rows.sort(function(a,b){
+  var da=parseInt(a.querySelector('[id^="t2sd_"]')?.value)||0;
+  var db=parseInt(b.querySelector('[id^="t2sd_"]')?.value)||0;
+  return da-db;
+ });
+ rows.forEach(function(r){tb.appendChild(r);});
+}
+
+function calcShifts(){
+ shiftData={};
+ E.forEach(e=>{shiftData[e.id]={p1:{shifts:[],t2s:0,hrs:0},p2:{shifts:[],t2s:0,hrs:0}}});
+ // T1 shifts
+ for(let d=1;d<=DAYS;d++){
+  const p=d<=15?'p1':'p2';
+  const adm=document.getElementById('sa_'+d)?.value;
+  const hAdm=parseInt(document.getElementById('sha_'+d)?.value)||0;
+  const ast=document.getElementById('ss_'+d)?.value;
+  const hAst=parseInt(document.getElementById('shs_'+d)?.value)||0;
+  if(adm&&hAdm&&shiftData[adm]){shiftData[adm][p].shifts.push({d,role:'adm',hrs:hAdm,loc:'t1'});shiftData[adm][p].hrs+=hAdm;}
+  if(ast&&hAst&&shiftData[ast]){shiftData[ast][p].shifts.push({d,role:'ast',hrs:hAst,loc:'t1'});shiftData[ast][p].hrs+=hAst;}
+  // Extra (3rd) employee on T1
+  const ext=document.getElementById('sx_'+d)?.value;
+  const extR=document.getElementById('srx_'+d)?.value||'ast';
+  const extH=parseInt(document.getElementById('shx_'+d)?.value)||0;
+  if(ext&&extH&&shiftData[ext]){shiftData[ext][p].shifts.push({d,role:extR,hrs:extH,loc:'t1'});shiftData[ext][p].hrs+=extH;}
+ }
+ // T2 shifts (separate entries)
+ t2SchRows.forEach(id=>{
+  const dd=parseInt(document.getElementById('t2sd_'+id)?.value)||0;
+  if(!dd)return;
+  const p=dd<=15?'p1':'p2';
+  const e1=document.getElementById('t2se1_'+id)?.value;
+  const r1=document.getElementById('t2sr1_'+id)?.value||'ast';
+  const e2=document.getElementById('t2se2_'+id)?.value;
+  const r2=document.getElementById('t2sr2_'+id)?.value||'ast';
+  const h=parseInt(document.getElementById('t2sh_'+id)?.value)||0;
+  if(e1&&h&&shiftData[e1]){shiftData[e1][p].shifts.push({d:dd,role:r1,hrs:h,loc:'t2'});shiftData[e1][p].t2s++;shiftData[e1][p].hrs+=h;}
+  if(e2&&h&&shiftData[e2]){shiftData[e2][p].shifts.push({d:dd,role:r2,hrs:h,loc:'t2'});shiftData[e2][p].t2s++;shiftData[e2][p].hrs+=h;}
+ });
+}
+
+function renderShiftSum(){
+ let h='';
+ [['p1','Период 1 (01–15)'],['p2','Период 2 (16–'+DAYS+')']].forEach(([pk,lab])=>{
+  h+=`<div class="st" style="font-size:15px">${lab}</div><div class="tw"><table><thead><tr>
+   <th>Сотрудник</th><th>Роль</th><th>Смен (Т1)</th><th>Смен (Т2)</th><th>Всего</th><th>Часов</th><th>Базовая ЗП</th>
+  </tr></thead><tbody>`;
+  E.forEach(e=>{
+   const s=shiftData[e.id]?.[pk];if(!s)return;
+   const t1=s.shifts.length-s.t2s, total=s.shifts.length;
+   if(!total&&!e.fix)return;
+   let base=0;
+   if(!e.fix)s.shifts.forEach(sh=>{base+=rate(sh.role,sh.hrs)});
+   h+=`<tr><td><b>${e.n}</b></td><td><span class="badge ${e.badge}">${e.r}</span></td>
+    <td>${t1}</td><td>${s.t2s}</td><td><b>${total}</b></td><td><b>${s.hrs}</b></td>
+    <td class="r"><b>${e.fix?'Фикс':F(base)+'₽'}</b></td></tr>`;
+  });
+  h+=`</tbody></table></div>`;
+ });
+ document.getElementById('shSum').innerHTML=h;
+}
+
+// ════════════════════════════════════════════════════
+// SHEET 1: KPI — auto from schedule
+// ════════════════════════════════════════════════════
+let kpiRows=[], kpiId=0;
+
+function renderKPI(){
+ let h=`<div class="st">⭐ Оценка смен — KPI</div>
+ <div class="note"><b>1</b> Пунктуальность&ensp; <b>2</b> Подготовка&ensp; <b>3</b> Касса&ensp; <b>4</b> Закрытие&ensp; <b>5</b> Гости&ensp; | Полы (+200₽) | Пылесос (+100₽)</div>
+ <div class="note note-g">Записи создаются <b>автоматически</b> из графика. Просто проставьте галочки за каждый пункт.</div>
+ <div class="bg-act"><button class="btn btn-b" onclick="addKpi()">+ Вручную</button></div>
+ <div class="tw"><table><thead><tr>
+  <th>День</th><th>Сотрудник</th><th>1⏰</th><th>2🧹</th><th>3💰</th><th>4🔒</th><th>5👥</th><th>Итого</th><th>Полы</th><th>Пылес.</th><th>Комментарий</th><th></th>
+ </tr></thead><tbody id="kTb"></tbody></table></div>
+ <div class="st">📊 Сводка KPI → Зарплата</div>
+ <div class="note note-g">Данные ниже автоматически попадают во вкладку «Зарплата».</div>
+ <div id="kSum"></div>`;
+ document.getElementById('s1').innerHTML=h;
+}
+
+function syncKpi(){
+ // Build set of scheduled employees (day_empId)
+ const sched=new Set();
+ for(let d=1;d<=DAYS;d++){
+  ['sa_','ss_','sx_'].forEach(pre=>{
+   const emp=document.getElementById(pre+d)?.value;
+   if(emp&&!ById(emp)?.fix)sched.add(d+'_'+emp);
+  });
+ }
+ t2SchRows.forEach(id=>{
+  const dd=document.getElementById('t2sd_'+id)?.value;
+  if(!dd)return;
+  ['t2se1_','t2se2_'].forEach(pre=>{
+   const emp=document.getElementById(pre+id)?.value;
+   if(emp&&!ById(emp)?.fix)sched.add(dd+'_'+emp);
+  });
+ });
+ // Remove auto-created entries that are no longer in schedule
+ const toRemove=[];
+ kpiRows.forEach(id=>{
+  const tr=document.getElementById(`kr_${id}`);
+  if(!tr||!tr.dataset.auto)return;
+  const d=document.getElementById(`kd_${id}`)?.value;
+  const e=document.getElementById(`ke_${id}`)?.value;
+  if(d&&e&&!sched.has(d+'_'+e))toRemove.push(id);
+ });
+ toRemove.forEach(id=>{document.getElementById(`kr_${id}`)?.remove();kpiRows=kpiRows.filter(x=>x!==id);});
+ // Build set of existing entries
+ const has=new Set();
+ kpiRows.forEach(id=>{
+  const d=document.getElementById(`kd_${id}`)?.value;
+  const e=document.getElementById(`ke_${id}`)?.value;
+  if(d&&e)has.add(d+'_'+e);
+ });
+ // Add missing schedule entries
+ sched.forEach(key=>{
+  if(has.has(key))return;
+  const [day,emp]=key.split('_');
+  addKpi({day,emp,p1:0,p2:0,p3:0,p4:0,p5:0,clean:0,vac:0,comment:''},true);
+ });
+ // Sort table by day
+ const tb=document.getElementById('kTb');if(!tb)return;
+ const rows=[...tb.querySelectorAll('tr')];
+ rows.sort((a,b)=>{
+  const da=parseInt(a.querySelector('[id^="kd_"]')?.value)||0;
+  const db=parseInt(b.querySelector('[id^="kd_"]')?.value)||0;
+  return da-db;
+ });
+ rows.forEach(r=>tb.appendChild(r));
+}
+
+function addKpi(data,auto){
+ const r=data||{day:'',emp:'',p1:0,p2:0,p3:0,p4:0,p5:0,clean:0,vac:0,comment:''};
+ const id=kpiId++;
+ kpiRows.push(id);
+ const tb=document.getElementById('kTb');if(!tb)return;
+ const tr=document.createElement('tr');tr.id=`kr_${id}`;
+ if(auto){tr.style.background='#f0fdf4';tr.dataset.auto='1';}
+ tr.innerHTML=`
+  <td style="font-weight:700;text-align:center"><select class="ci ci-s" id="kd_${id}" onchange="recalcKpiOnly()">${dayOpts()}</select></td>
+  <td><select class="ci" id="ke_${id}" onchange="recalcKpiOnly()">${empNf()}</select></td>
+  <td style="text-align:center"><input type="checkbox" class="ck" id="k1_${id}" ${r.p1?'checked':''} onchange="recalcKpiOnly()"></td>
+  <td style="text-align:center"><input type="checkbox" class="ck" id="k2_${id}" ${r.p2?'checked':''} onchange="recalcKpiOnly()"></td>
+  <td style="text-align:center"><input type="checkbox" class="ck" id="k3_${id}" ${r.p3?'checked':''} onchange="recalcKpiOnly()"></td>
+  <td style="text-align:center"><input type="checkbox" class="ck" id="k4_${id}" ${r.p4?'checked':''} onchange="recalcKpiOnly()"></td>
+  <td style="text-align:center"><input type="checkbox" class="ck" id="k5_${id}" ${r.p5?'checked':''} onchange="recalcKpiOnly()"></td>
+  <td style="text-align:center;font-weight:800;font-size:16px" id="kt_${id}">—</td>
+  <td style="text-align:center"><input type="checkbox" class="ck" id="kc_${id}" ${r.clean?'checked':''} onchange="recalcKpiOnly()"></td>
+  <td style="text-align:center"><input type="checkbox" class="ck" id="kv_${id}" ${r.vac?'checked':''} onchange="recalcKpiOnly()"></td>
+  <td><input class="ci ci-w" id="km_${id}" value="${r.comment||''}" placeholder="..."></td>
+  <td><button class="btn btn-r btn-sm" onclick="delKpi(${id})">✕</button></td>`;
+ tb.appendChild(tr);
+ if(r.day)document.getElementById(`kd_${id}`).value=r.day;
+ if(r.emp)document.getElementById(`ke_${id}`).value=r.emp;
+ recalcKpiRow(id);
+}
+
+function delKpi(id){
+ document.getElementById('kr_'+id)?.remove();
+ kpiRows=kpiRows.filter(function(x){return x!==id;});
+ recalcKpiOnly();
+}
+
+function recalcKpiRow(id){
+ let sc=0;for(let i=1;i<=5;i++)if(document.getElementById(`k${i}_${id}`)?.checked)sc++;
+ const el=document.getElementById(`kt_${id}`);
+ if(el)el.innerHTML=`<span class="badge ${sc>=5?'bg':sc>=4?'by':'br'}" style="font-size:14px;padding:5px 12px">${sc}/5</span>`;
+ return sc;
+}
+
+function calcKpiData(){
+ kpiData={};
+ ENF.forEach(e=>{kpiData[e.id]={p1:{sh:0,tot:0,f5:0,lo:0,lo3:0,cl:0,vac:0,loDays:[]},p2:{sh:0,tot:0,f5:0,lo:0,lo3:0,cl:0,vac:0,loDays:[]}}});
+ const kLabels=['Пунктуальность','Подготовка','Касса','Закрытие','Гости'];
+ kpiRows.forEach(id=>{
+  const sc=recalcKpiRow(id);
+  const emp=document.getElementById(`ke_${id}`)?.value;
+  const day=parseInt(document.getElementById(`kd_${id}`)?.value)||0;
+  const cl=document.getElementById(`kc_${id}`)?.checked;
+  const vc=document.getElementById(`kv_${id}`)?.checked;
+  if(!emp||!day||!kpiData[emp])return;
+  const p=day<=15?'p1':'p2';
+  kpiData[emp][p].sh++;kpiData[emp][p].tot+=sc;
+  if(sc>=5)kpiData[emp][p].f5++;
+  if(sc<=2)kpiData[emp][p].lo++;
+  if(sc<=3)kpiData[emp][p].lo3++;
+  if(sc<=3){
+   var missed=[];for(var i=1;i<=5;i++)if(!document.getElementById('k'+i+'_'+id)?.checked)missed.push(kLabels[i-1]);
+   kpiData[emp][p].loDays.push({day:day,sc:sc,missed:missed});
+  }
+  if(cl)kpiData[emp][p].cl++;
+  if(vc)kpiData[emp][p].vac++;
+ });
+}
+
+function renderKpiSum(){
+ let h='';
+ [['p1','Период 1 (01–15)'],['p2','Период 2 (16–'+DAYS+')']].forEach(([pk,lab])=>{
+  h+=`<div class="st" style="font-size:15px">${lab}</div><div class="tw"><table><thead><tr>
+   <th>Сотрудник</th><th>Оценок</th><th>Ср.KPI</th><th>5/5</th><th>≤2/5</th><th>≤3/5</th><th>Бонус</th><th>Штраф</th><th>Стабильность</th><th>Полы</th><th>Пылесос</th>
+  </tr></thead><tbody>`;
+  ENF.forEach(e=>{
+   const s=kpiData[e.id]?.[pk];
+   if(!s||!s.sh){h+=`<tr><td><b>${e.n}</b></td><td colspan="10" style="color:#94a3b8">—</td></tr>`;return;}
+   const avg=(s.tot/s.sh).toFixed(1);
+   const stable=s.lo3===0&&s.sh>0;
+   h+=`<tr><td><b>${e.n}</b></td><td>${s.sh}</td>
+    <td><span class="badge ${avg>=4.5?'bg':avg>=3.5?'by':'br'}" style="font-size:13px">${avg}</span></td>
+    <td>${s.f5}</td><td style="color:${s.lo?'var(--red)':'inherit'}">${s.lo}</td>
+    <td style="color:${s.lo3?'var(--red)':'inherit'}">${s.lo3}</td>
+    <td class="r"><b>${F(s.f5*200)}₽</b></td>
+    <td class="r" style="color:var(--red)">${s.lo?F(s.lo*300)+'₽':'—'}</td>
+    <td>${stable?(s.sh>=9?'<span class="badge bg" style="font-size:12px">✓ 2 000₽</span>':s.sh>=5?'<span class="badge bg" style="font-size:12px">✓ 1 500₽</span>':'<span class="badge bg" style="font-size:12px">✓ 1 000₽</span>'):'<span class="badge br" style="font-size:12px">✗</span>'}</td>
+    <td class="r"><b>${F(s.cl*200)}₽</b></td>
+    <td class="r"><b>${F(s.vac*100)}₽</b></td></tr>`;
+  });
+  h+=`</tbody></table></div>`;
+ });
+ document.getElementById('kSum').innerHTML=h;
+}
+
+// ════════════════════════════════════════════════════
+// SHEET 2: CASH
+// ════════════════════════════════════════════════════
+function renderCash(){
+ let h=`<div class="st">💰 Касса — Точка 1</div>
+ <div class="note">Итог кассы = Старт + Наличные. Выручка = Наличные + Переводы. Заполните старт, нал и переводы.</div>
+ <div class="tw"><table><thead><tr>
+  <th>#</th><th>Касса старт</th><th>Нал. приход</th><th>Переводы</th><th>Касса итог</th><th>Сверено</th><th>Выручка дня</th>
+ </tr></thead><tbody>`;
+ for(let d=1;d<=DAYS;d++){
+  if(d===1)h+=`<tr class="sep"><td colspan="7">▸ Период 1: 01–15</td></tr>`;
+  if(d===16)h+=`<tr class="sep"><td colspan="7">▸ Период 2: 16–${DAYS}</td></tr>`;
+  h+=`<tr>
+   <td style="text-align:center;font-weight:700">${String(d).padStart(2,'0')}.${mm()}</td>
+   <td><input class="ci ci-n" id="cs_${d}" placeholder="0" oninput="recalcCash()"></td>
+   <td><input class="ci ci-n" id="cn_${d}" placeholder="0" oninput="recalcCash()"></td>
+   <td><input class="ci ci-n" id="ct_${d}" placeholder="0" oninput="recalcCash()"></td>
+   <td class="r" style="font-weight:800;color:var(--blue)" id="ce_${d}">—</td>
+   <td style="text-align:center"><input type="checkbox" class="ck" id="co_${d}"></td>
+   <td class="r" style="font-weight:800;font-size:16px" id="cv_${d}">0₽</td>
+  </tr>`;
+  if(d===15||d===DAYS){const p=d<=15?1:2;
+   h+=`<tr class="trow"><td colspan="2"><b>Итого П${p}</b></td>
+   <td class="r" id="cpn_${p}"><b>0</b></td><td class="r" id="cpt_${p}"><b>0</b></td><td colspan="2"></td>
+   <td class="r" id="cpr_${p}"><b>0</b></td></tr>`;}
+ }
+ h+=`<tr class="trow-g"><td colspan="2"><b>МЕСЯЦ</b></td><td class="r" id="cmn"><b>0</b></td><td class="r" id="cmt"><b>0</b></td><td colspan="2"></td><td class="r" style="font-size:18px" id="cmr"><b>0</b></td></tr></tbody></table></div>`;
+
+ // T2
+ h+=`<div class="st">💰 Касса — Точка 2</div>
+ <div class="note note-g">Записи создаются автоматически из графика (Т2). Можно добавить вручную.</div>
+ <div class="bg-act"><button class="btn btn-b btn-sm" onclick="addT2C()">+ Вручную</button></div>
+ <div class="tw"><table><thead><tr><th>Дата</th><th>Сотрудник(и)</th><th>Нал.</th><th>Перевод</th><th>Итого</th><th></th></tr></thead>
+ <tbody id="t2Tb"></tbody>
+ <tfoot><tr class="trow"><td colspan="2"><b>Итого Т2</b></td><td class="r" id="t2n"><b>0</b></td><td class="r" id="t2t"><b>0</b></td><td class="r" id="t2r"><b>0</b></td><td></td></tr></tfoot></table></div>
+ <div class="cards" id="cashC"></div>`;
+ document.getElementById('s2').innerHTML=h;
+}
+
+let t2Ids=new Set();
+function syncT2Cash(){
+ // Auto-create T2 cash entries from T2 schedule entries
+ t2SchRows.forEach(id=>{
+  const dd=parseInt(document.getElementById('t2sd_'+id)?.value)||0;
+  if(!dd||t2Ids.has(dd))return;
+  const e1=document.getElementById('t2se1_'+id)?.value;
+  const e2=document.getElementById('t2se2_'+id)?.value;
+  if(!e1&&!e2)return;
+  const who=[];
+  if(e1)who.push(ById(e1)?.n||e1);
+  if(e2)who.push(ById(e2)?.n||e2);
+  addT2C({day:String(dd),who:who.join(' + '),cash:'',transfer:''},dd);
+ });
+}
+
+let t2Cnt=0;
+function addT2C(data,schedDay){
+ const r=data||{day:'',who:'',cash:'',transfer:''};
+ const id=t2Cnt++;
+ if(schedDay)t2Ids.add(schedDay);
+ const tr=document.createElement('tr');tr.id=`t2_${id}`;tr.dataset.sd=schedDay||'';
+ tr.innerHTML=`
+  <td><select class="ci ci-s" id="t2d_${id}" onchange="sortT2Cash();recalcCash()">${dayOpts()}</select></td>
+  <td><input class="ci" id="t2w_${id}" value="${r.who}" style="width:120px" placeholder="Имена"></td>
+  <td><input class="ci ci-n" id="t2cn_${id}" value="${r.cash}" placeholder="0" oninput="recalcCash()"></td>
+  <td><input class="ci ci-n" id="t2ct_${id}" value="${r.transfer}" placeholder="0" oninput="recalcCash()"></td>
+  <td class="r" style="font-weight:800" id="t2s_${id}">0₽</td>
+  <td><button class="btn btn-r btn-sm" onclick="delT2(this,${schedDay||0})">✕</button></td>`;
+ document.getElementById('t2Tb')?.appendChild(tr);
+ if(r.day)document.getElementById(`t2d_${id}`).value=r.day;
+ sortT2Cash();
+ recalcCash();
+}
+function delT2(btn,sd){if(sd)t2Ids.delete(sd);btn.closest('tr').remove();recalcCash();}
+function sortT2Cash(){
+ var tb=document.getElementById('t2Tb');if(!tb)return;
+ var rows=[...tb.querySelectorAll('tr')];
+ rows.sort(function(a,b){
+  var da=parseInt(a.querySelector('[id^="t2d_"]')?.value)||0;
+  var db=parseInt(b.querySelector('[id^="t2d_"]')?.value)||0;
+  return da-db;
+ });
+ rows.forEach(function(r){tb.appendChild(r);});
+}
+
+function recalcCash(){
+ let mn=0,mt=0;
+ for(let p=1;p<=2;p++){
+  let pn=0,pt=0;const s=p===1?1:16,e=p===1?15:DAYS;
+  for(let d=s;d<=e;d++){
+   const cs=N(document.getElementById(`cs_${d}`));
+   const cn=N(document.getElementById(`cn_${d}`));
+   const ct=N(document.getElementById(`ct_${d}`));
+   const itog=cs+cn;
+   document.getElementById(`ce_${d}`).textContent=F(itog)+'₽';
+   document.getElementById(`cv_${d}`).textContent=F(cn+ct)+'₽';
+   pn+=cn;pt+=ct;
+  }
+  document.getElementById(`cpn_${p}`).innerHTML=`<b>${F(pn)}₽</b>`;
+  document.getElementById(`cpt_${p}`).innerHTML=`<b>${F(pt)}₽</b>`;
+  document.getElementById(`cpr_${p}`).innerHTML=`<b>${F(pn+pt)}₽</b>`;
+  mn+=pn;mt+=pt;
+ }
+ document.getElementById('cmn').innerHTML=`<b>${F(mn)}₽</b>`;
+ document.getElementById('cmt').innerHTML=`<b>${F(mt)}₽</b>`;
+ document.getElementById('cmr').innerHTML=`<b>${F(mn+mt)}₽</b>`;
+ // T2
+ let tn=0,tt=0;
+ document.querySelectorAll('#t2Tb tr').forEach(tr=>{
+  const id=parseInt(tr.id.replace('t2_',''));
+  const cn=N(document.getElementById(`t2cn_${id}`));
+  const ct=N(document.getElementById(`t2ct_${id}`));
+  document.getElementById(`t2s_${id}`).textContent=F(cn+ct)+'₽';
+  tn+=cn;tt+=ct;
+ });
+ document.getElementById('t2n').innerHTML=`<b>${F(tn)}₽</b>`;
+ document.getElementById('t2t').innerHTML=`<b>${F(tt)}₽</b>`;
+ document.getElementById('t2r').innerHTML=`<b>${F(tn+tt)}₽</b>`;
+ const tot=mn+mt+tn+tt;
+ document.getElementById('cashC').innerHTML=`
+  <div class="cd cb"><div class="lb">Выручка месяц</div><div class="vl">${F(tot)}₽</div><div class="sb">Т1+Т2</div></div>
+  <div class="cd cg"><div class="lb">Т1 выручка</div><div class="vl">${F(mn+mt)}₽</div></div>
+  <div class="cd cp"><div class="lb">Т2 выручка</div><div class="vl">${F(tn+tt)}₽</div></div>
+  <div class="cd ca"><div class="lb">Наличные</div><div class="vl">${F(mn+tn)}₽</div></div>
+  <div class="cd" style="border-color:#6366f1"><div class="lb">Переводы</div><div class="vl" style="color:#6366f1">${F(mt+tt)}₽</div></div>
+  <div class="cd" style="border-color:#94a3b8"><div class="lb">Среднедневная</div><div class="vl" style="color:#475569">${F(Math.round(tot/DAYS))}₽</div></div>`;
+ save();
+}
+
+// ════════════════════════════════════════════════════
+// SHEET 3: SALARY
+// ════════════════════════════════════════════════════
+function renderSalary(){
+ let h=`<div class="st">💳 Расчёт зарплат</div>
+ <div class="note note-g"><b>Авто-заполнение:</b> базовая ставка из графика (роль × часы), бонусы из KPI, полы/пылесос из KPI, доплата Т2 из такси. Можно корректировать вручную.</div>`;
+ [['p1','Период 1: 01–15'],['p2','Период 2: 16–'+DAYS]].forEach(([pk,lab])=>{
+  h+=`<div class="st" style="font-size:16px">${lab}</div><div class="tw"><table><thead><tr>
+   <th>Сотрудник</th><th>Смен</th><th>Базовая</th><th>Полы</th><th>Пылес.</th><th>KPI</th><th>Стаб.</th><th style="color:#dc2626">Штр.KPI</th><th style="color:#dc2626">Доп.штр.</th><th>Причина</th><th>Т2 допл.</th><th>Доп.</th><th>Коммент.</th><th style="background:#e0f2fe">ИТОГО</th><th style="color:#f59e0b">Обеды</th><th>Аванс</th><th style="background:#dcfce7">К выплате</th>
+  </tr></thead><tbody>`;
+  E.forEach(e=>{
+   if(e.fix){h+=`<tr style="background:#eff6ff"><td><b>${e.n}</b> <span class="badge bg">Ст.Админ</span></td>
+    <td colspan="12" style="text-align:center;color:var(--muted)">Фикс 50 000₽/мес → 25 000₽ за период</td>
+    <td class="r" style="background:#dbeafe;font-weight:900;font-size:16px">25 000₽</td>
+    <td></td>
+    <td><input class="ci ci-n" id="sl_${pk}_rajab_adv" placeholder="0" oninput="recSalP('${pk}')" style="width:65px"></td>
+    <td class="r" style="background:#dcfce7;font-weight:900;font-size:16px" id="sl_${pk}_rajab_pay">25 000₽</td></tr>`;return;}
+   const pre=`sl_${pk}_${e.id}`;
+   h+=`<tr><td><b>${e.n}</b></td>
+    <td style="text-align:center"><span id="${pre}_sc" style="font-weight:700">0</span></td>
+    <td><input class="ci ci-n" id="${pre}_base" placeholder="0" oninput="recSalP('${pk}')"></td>
+    <td><input class="ci ci-n" id="${pre}_cln" placeholder="0" oninput="recSalP('${pk}')"></td>
+    <td><input class="ci ci-n" id="${pre}_vac" placeholder="0" oninput="recSalP('${pk}')"></td>
+    <td><input class="ci ci-n" id="${pre}_kpi" placeholder="0" oninput="recSalP('${pk}')"></td>
+    <td><input class="ci ci-n" id="${pre}_stb" placeholder="0" oninput="recSalP('${pk}')"></td>
+    <td><input class="ci ci-n" id="${pre}_pen" placeholder="0" oninput="recSalP('${pk}')" style="color:var(--red)"></td>
+    <td><input class="ci ci-n" id="${pre}_xpen" placeholder="0" oninput="recSalP('${pk}')" style="color:var(--red)"></td>
+    <td><input class="ci" id="${pre}_xpenc" placeholder="Причина..." style="font-size:12px;width:90px"></td>
+    <td><input class="ci ci-n" id="${pre}_t2d" placeholder="0" oninput="recSalP('${pk}')"></td>
+    <td><input class="ci ci-n" id="${pre}_ext" placeholder="0" oninput="recSalP('${pk}')"></td>
+    <td><input class="ci" id="${pre}_extc" placeholder="За что..." style="font-size:12px;width:100px"></td>
+    <td class="r" style="background:#e0f2fe;font-weight:900;font-size:16px" id="${pre}_tot">0₽</td>
+    <td><input class="ci ci-n" id="${pre}_lun" placeholder="0" oninput="recSalP('${pk}')" style="color:#f59e0b;width:60px"></td>
+    <td><input class="ci ci-n" id="${pre}_adv" placeholder="0" oninput="recSalP('${pk}')" style="width:65px"></td>
+    <td class="r" style="background:#dcfce7;font-weight:900;font-size:16px" id="${pre}_pay">0₽</td></tr>`;
+  });
+  h+=`<tr class="trow"><td colspan="13"><b>ФОТ — ${lab}</b></td><td class="r" style="font-size:18px" id="sl_${pk}_fot"><b>0₽</b></td><td></td><td></td><td></td></tr></tbody></table></div>`;
+ });
+ h+=`<div class="cards" id="salC"></div>`;
+ // Download buttons per employee per period
+ h+=`<div class="st">📥 Скачать расчётные листы</div>
+ <div class="note">Скачивается HTML-файл с детализацией по дням, KPI, бонусами и итогом — для отправки сотруднику или в архив.</div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:20px">`;
+ ENF.forEach(e=>{
+  h+=`<div style="background:#fff;border-radius:10px;padding:14px;box-shadow:0 2px 6px rgba(0,0,0,.06)">
+   <div style="font-weight:700;margin-bottom:8px">${e.n} <span class="badge ${e.badge}">${e.r}</span></div>
+   <button class="btn btn-b btn-sm" onclick="dlSalReport('${e.id}','p1')" style="margin-right:6px">📥 П1 (01–15)</button>
+   <button class="btn btn-b btn-sm" onclick="dlSalReport('${e.id}','p2')">📥 П2 (16–${DAYS})</button>
+  </div>`;
+ });
+ h+=`</div>`;
+ h+=`<div class="rb"><h3>📌 Комментарий</h3><textarea id="sal_cmt" placeholder="Утверждаю / Замечания..."></textarea></div>`;
+ document.getElementById('s3').innerHTML=h;
+}
+
+function calcT2EndRides(){
+ t2EndRides={};E.forEach(e=>{t2EndRides[e.id]={p1:0,p2:0}});
+ // Count taxi rides with "t2end" route per employee per period
+ for(let p=1;p<=2;p++){
+  document.querySelectorAll(`#txTb${p} tr`).forEach(tr=>{
+   const route=tr.querySelector('.txRt')?.value;
+   const emp=tr.querySelector('.txWho')?.value;
+   if(route==='t2end'&&emp&&t2EndRides[emp])t2EndRides[emp][p===1?'p1':'p2']++;
+  });
+ }
+}
+
+function autoFillSal(){
+ ['p1','p2'].forEach(pk=>{
+  ENF.forEach(e=>{
+   const pre=`sl_${pk}_${e.id}`;
+   const sd=shiftData[e.id]?.[pk];
+   const kd=kpiData[e.id]?.[pk];
+   const td=t2EndRides[e.id]?.[pk]||0;
+   if(!sd)return;
+   const shifts=sd.shifts.length;
+   let base=0;sd.shifts.forEach(sh=>{base+=rate(sh.role,sh.hrs)});
+   const el=id=>document.getElementById(id);
+   if(el(`${pre}_sc`))el(`${pre}_sc`).textContent=shifts;
+   if(el(`${pre}_base`))el(`${pre}_base`).value=base||'';
+   if(el(`${pre}_lun`))el(`${pre}_lun`).value=shifts?shifts*100:'';
+   if(kd){
+    if(el(`${pre}_cln`))el(`${pre}_cln`).value=kd.cl?kd.cl*200:'';
+    if(el(`${pre}_vac`))el(`${pre}_vac`).value=kd.vac?kd.vac*100:'';
+    if(el(`${pre}_kpi`))el(`${pre}_kpi`).value=kd.f5?kd.f5*200:'';
+    var stbVal=0;if(kd.sh>0&&kd.lo3===0){if(shifts>=9)stbVal=2000;else if(shifts>=5)stbVal=1500;else if(shifts>0)stbVal=1000;}
+    if(el(`${pre}_stb`))el(`${pre}_stb`).value=stbVal||'';
+    if(el(`${pre}_pen`))el(`${pre}_pen`).value=kd.lo?kd.lo*300:'';
+   }
+   // T2 end-of-shift rides only (200₽ each taxi ride)
+   const t2bonus=td*200;
+   if(el(`${pre}_t2d`))el(`${pre}_t2d`).value=t2bonus||'';
+  });
+  recSalP(pk);
+ });
+}
+
+function recSalP(pk){
+ let fot=25000;
+ // Раджаб: к выплате
+ var rajAdv=N(document.getElementById('sl_'+pk+'_rajab_adv'));
+ var rajPay=document.getElementById('sl_'+pk+'_rajab_pay');
+ if(rajPay)rajPay.textContent=F(25000-rajAdv)+'₽';
+ ENF.forEach(e=>{
+  const pre=`sl_${pk}_${e.id}`;
+  let tot=0;
+  ['base','cln','vac','kpi','stb','t2d','ext'].forEach(f=>tot+=N(document.getElementById(`${pre}_${f}`)));
+  tot-=N(document.getElementById(`${pre}_pen`));
+  tot-=N(document.getElementById(`${pre}_xpen`));
+  tot=Math.max(tot,0);
+  const el=document.getElementById(`${pre}_tot`);
+  if(el)el.textContent=F(tot)+'₽';
+  var lun=N(document.getElementById(`${pre}_lun`));
+  var adv=N(document.getElementById(`${pre}_adv`));
+  var payEl=document.getElementById(`${pre}_pay`);
+  if(payEl)payEl.textContent=F(tot-lun-adv)+'₽';
+  fot+=tot;
+ });
+ document.getElementById(`sl_${pk}_fot`).innerHTML=`<b>${F(fot)}₽</b>`;
+ // cards
+ let mf=0;['p1','p2'].forEach(p=>{let pf=25000;ENF.forEach(e=>{
+  const el=document.getElementById(`sl_${p}_${e.id}_tot`);if(el)pf+=parseInt(String(el.textContent).replace(/\D/g,''))||0;});mf+=pf;});
+ document.getElementById('salC').innerHTML=`
+  <div class="cd cb"><div class="lb">ФОТ за месяц</div><div class="vl">${F(mf)}₽</div></div>
+  <div class="cd cg"><div class="lb">Раджаб (фикс)</div><div class="vl">50 000₽</div></div>`;
+ save();
+}
+
+// ════════════════════════════════════════════════════
+// SHEET 4: TAXI — dropdowns everywhere
+// ════════════════════════════════════════════════════
+function renderTaxi(){
+ let h=`<div class="st">🚕 Такси и расходы</div><div class="cards" id="txC"></div>`;
+ for(let p=1;p<=2;p++){
+  h+=`<div class="st" style="font-size:16px">Период ${p} — Бюджет: ${F(TAXI_B)}₽</div>
+  <div class="bg-act"><button class="btn btn-b btn-sm" onclick="addTx(${p})">+ Поездка</button></div>
+  <div class="tw"><table><thead><tr><th>Дата</th><th>Кто</th><th>Маршрут</th><th>Сумма</th><th>Остаток</th><th></th></tr></thead>
+  <tbody id="txTb${p}"></tbody></table></div>`;
+ }
+ h+=`<div class="st" style="font-size:16px">Прочие расходы</div>
+ <div class="bg-act"><button class="btn btn-b btn-sm" onclick="addExp()">+ Расход</button></div>
+ <div class="tw"><table><thead><tr><th>Дата</th><th>Что</th><th>Сумма</th><th>Согл.</th><th></th></tr></thead><tbody id="expTb"></tbody></table></div>`;
+ h+=`<div class="st" style="font-size:16px">🛒 Закупки для точки</div>
+ <div class="note note-g">Закупки расходников и товаров для арены. Без бюджета — только фиксация для учёта.</div>
+ <div class="bg-act"><button class="btn btn-b btn-sm" onclick="addPurchase()">+ Закупка</button></div>
+ <div class="tw"><table><thead><tr><th>Дата</th><th>Категория</th><th>Сумма</th><th>Комментарий</th><th></th></tr></thead><tbody id="purTb"></tbody>
+ <tfoot><tr class="trow"><td colspan="2"><b>Итого закупки</b></td><td class="r" id="purTot"><b>0₽</b></td><td colspan="2"></td></tr></tfoot></table></div>`;
+ document.getElementById('s4').innerHTML=h;recalcTaxi();
+}
+
+let txCnt=0;
+function addTx(p,data){
+ const r=data||{day:'',who:'',route:'',amt:''};const id=txCnt++;
+ const tr=document.createElement('tr');tr.id=`tx_${id}`;tr.dataset.p=p;
+ tr.innerHTML=`
+  <td><select class="ci ci-s" id="txd_${id}" oninput="recalcTaxi()">${dayOpts()}</select></td>
+  <td><select class="ci txWho" id="txw_${id}" onchange="recalcTaxi()">${empAll()}</select></td>
+  <td><select class="ci txRt" id="txr_${id}" onchange="recalcAll()">${routeOpt()}</select></td>
+  <td><input class="ci ci-n txA" id="txa_${id}" value="${r.amt}" placeholder="0" oninput="recalcTaxi()" data-p="${p}"></td>
+  <td class="r txRem" style="font-weight:700"></td>
+  <td><button class="btn btn-r btn-sm" onclick="this.closest('tr').remove();recalcAll()">✕</button></td>`;
+ document.getElementById(`txTb${p}`).appendChild(tr);
+ if(r.day)document.getElementById(`txd_${id}`).value=r.day;
+ if(r.who)document.getElementById(`txw_${id}`).value=r.who;
+ if(r.route)document.getElementById(`txr_${id}`).value=r.route;
+ recalcTaxi();
+}
+
+let exCnt=0;
+function addExp(data){
+ const r=data||{day:'',what:'',amt:'',ok:''};
+ const tr=document.createElement('tr');
+ tr.innerHTML=`
+  <td><select class="ci ci-s" onchange="recalcTaxi()">${dayOpts()}</select></td>
+  <td><input class="ci ci-w" value="${r.what}" placeholder="Описание"></td>
+  <td><input class="ci ci-n exA" value="${r.amt}" placeholder="0" oninput="recalcTaxi()"></td>
+  <td><select class="ci ci-xs"><option>Да</option><option>Нет</option></select></td>
+  <td><button class="btn btn-r btn-sm" onclick="this.closest('tr').remove();recalcTaxi()">✕</button></td>`;
+ document.getElementById('expTb').appendChild(tr);
+ if(r.day)tr.querySelector('select').value=r.day;
+ recalcTaxi();
+}
+
+let purCnt=0;
+function addPurchase(data){
+ const r=data||{day:'',cat:'',amt:'',comment:''};const id=purCnt++;
+ const tr=document.createElement('tr');tr.id='pur_'+id;
+ tr.innerHTML=`
+  <td><select class="ci ci-s purDay" id="purd_${id}" onchange="recalcTaxi()">${dayOpts()}</select></td>
+  <td><select class="ci purCat" id="purc_${id}" onchange="recalcTaxi()">
+   <option value="">—</option><option value="snacks">Батончики/снеки</option><option value="soda">Сладкая вода</option>
+   <option value="energy">Энергетики</option><option value="water">Вода (газ/негаз)</option>
+   <option value="cleaning">Хозтовары/уборка</option><option value="office">Канцелярия</option><option value="other">Другое</option>
+  </select></td>
+  <td><input class="ci ci-n purA" id="pura_${id}" value="${r.amt}" placeholder="0" oninput="recalcTaxi()"></td>
+  <td><input class="ci ci-w" id="purm_${id}" value="${r.comment||''}" placeholder="..."></td>
+  <td><button class="btn btn-r btn-sm" onclick="this.closest('tr').remove();recalcTaxi()">✕</button></td>`;
+ document.getElementById('purTb').appendChild(tr);
+ if(r.day)document.getElementById('purd_'+id).value=r.day;
+ if(r.cat)document.getElementById('purc_'+id).value=r.cat;
+ recalcTaxi();
+}
+
+function recalcTaxi(){
+ let totS=0;
+ for(let p=1;p<=2;p++){let sp=0,run=TAXI_B;
+  document.querySelectorAll(`#txTb${p} tr`).forEach(tr=>{
+   const amt=N(tr.querySelector('.txA'));run-=amt;sp+=amt;
+   const rem=tr.querySelector('.txRem');
+   if(rem){rem.textContent=F(run)+'₽';rem.style.color=run<500?'var(--red)':'inherit';}
+  });totS+=sp;}
+ let exT=0;document.querySelectorAll('.exA').forEach(el=>exT+=N(el));
+ let purT=0;document.querySelectorAll('.purA').forEach(el=>purT+=N(el));
+ var purEl=document.getElementById('purTot');if(purEl)purEl.innerHTML='<b>'+F(purT)+'₽</b>';
+ var taxiRemainder=TAXI_B*2-totS-exT;
+ document.getElementById('txC').innerHTML=`
+  <div class="cd cb"><div class="lb">Бюджет/мес</div><div class="vl">${F(TAXI_B*2)}₽</div></div>
+  <div class="cd ca"><div class="lb">Такси</div><div class="vl">${F(totS)}₽</div></div>
+  <div class="cd" style="border-color:#475569"><div class="lb">Пр. расходы</div><div class="vl" style="color:#475569">${F(exT)}₽</div></div>
+  <div class="cd ${taxiRemainder<0?'':'cg'}"><div class="lb">Остаток бюджета</div><div class="vl" style="${taxiRemainder<0?'color:var(--red)':''}">${F(taxiRemainder)}₽</div></div>
+  <div class="cd cp"><div class="lb">🛒 Закупки</div><div class="vl">${F(purT)}₽</div></div>`;
+ save();
+}
+
+// ════════════════════════════════════════════════════
+// SHEET 5: DAILY REPORTS — video = checkbox
+// ════════════════════════════════════════════════════
+function renderDaily(){
+ let h=`<div class="st">📝 Дневные отчёты</div>
+ <div class="note">Смена и выручка подтягиваются автоматически из графика и кассы. Заполняйте сеансы, доп.сумму, чекбоксы и замечания.</div>
+ <div class="tw"><table><thead><tr>
+  <th>#</th><th>Смена</th><th>Т1 сеан.</th><th>Т2 сеан.</th><th>Выр.Т1</th><th>Выр.Т2</th><th>Доп.₽</th><th>Касса</th><th>Полы</th><th>Пылес.</th><th>Видео</th><th>Замечания</th><th>Оценка</th>
+ </tr></thead><tbody>`;
+ for(let d=1;d<=DAYS;d++){
+  if(d===1)h+=`<tr class="sep"><td colspan="13">▸ Период 1</td></tr>`;
+  if(d===16)h+=`<tr class="sep"><td colspan="13">▸ Период 2</td></tr>`;
+  h+=`<tr>
+   <td style="text-align:center;font-weight:700">${String(d).padStart(2,'0')}.${mm()}</td>
+   <td style="font-size:13px;min-width:100px" id="dls_${d}">—</td>
+   <td><input class="ci ci-s" id="dl${d}s1" placeholder="0" style="width:44px"></td>
+   <td><input class="ci ci-s" id="dl${d}s2" placeholder="0" style="width:44px"></td>
+   <td style="font-weight:700;text-align:right;white-space:nowrap" id="dlrv_${d}">—</td>
+   <td style="font-weight:700;text-align:right;white-space:nowrap" id="dlrv2_${d}">—</td>
+   <td><input class="ci ci-n" id="dl${d}x" placeholder="0" style="width:55px"><br><input type="text" class="ci" id="dl${d}xc" placeholder="комм." style="font-size:11px;width:75px;margin-top:2px"></td>
+   <td style="text-align:center"><input type="checkbox" class="ck" id="dl${d}ca"></td>
+   <td style="text-align:center"><input type="checkbox" class="ck" id="dl${d}cl"></td>
+   <td style="text-align:center"><input type="checkbox" class="ck" id="dl${d}vc"></td>
+   <td style="text-align:center"><input type="checkbox" class="ck" id="dl${d}vi"></td>
+   <td><input class="ci ci-w" id="dl${d}n" placeholder="—"></td>
+   <td><select class="ci" id="dl${d}rt" style="width:90px"><option value="">—</option><option value="5" style="color:green">Отлично</option><option value="4">Норм</option><option value="3">Средне</option><option value="2" style="color:red">Проблемы</option></select></td>
+  </tr>`;
+ }
+ h+=`</tbody></table></div>`;
+ // Download day report
+ h+=`<div class="st">📥 Скачать отчёт дня</div>
+ <div class="note">Выберите день и скачайте готовый отчёт со всеми данными (смена, касса, KPI, полы, пылесос, видео) — для отправки руководителю.</div>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px">
+  <select class="ci" id="dlDaySel" style="border:2px solid var(--border);border-radius:8px;padding:8px 12px;width:140px;font-size:15px;font-weight:700">${dayOpts()}</select>
+  <button class="btn btn-b" onclick="dlDayReport(document.getElementById('dlDaySel').value)">📥 Скачать отчёт</button>
+ </div>`;
+ document.getElementById('s5').innerHTML=h;
+}
+
+function syncDaily(){
+ // Build T2 cash per day
+ var t2PerDay={};
+ document.querySelectorAll('#t2Tb tr').forEach(function(tr){
+  var tid=parseInt(tr.id.replace('t2_',''));
+  var dd=parseInt(document.getElementById('t2d_'+tid)?.value)||0;
+  if(!dd)return;
+  var cn=N(document.getElementById('t2cn_'+tid));
+  var ct=N(document.getElementById('t2ct_'+tid));
+  t2PerDay[dd]=(t2PerDay[dd]||0)+cn+ct;
+ });
+ for(var d=1;d<=DAYS;d++){
+  // Shift info (T1 + T2)
+  var names=[];
+  var adm=document.getElementById('sa_'+d)?.value;
+  var ast=document.getElementById('ss_'+d)?.value;
+  var ext=document.getElementById('sx_'+d)?.value;
+  if(adm){var e=ById(adm);if(e)names.push(e.n);}
+  if(ast){var e=ById(ast);if(e)names.push(e.n);}
+  if(ext){var e=ById(ext);if(e)names.push(e.n);}
+  // T2 employees
+  t2SchRows.forEach(function(tid){
+   var sd=parseInt(document.getElementById('t2sd_'+tid)?.value)||0;
+   if(sd!==d)return;
+   var e1=document.getElementById('t2se1_'+tid)?.value;
+   var e2=document.getElementById('t2se2_'+tid)?.value;
+   if(e1){var e=ById(e1);if(e&&names.indexOf(e.n+' (Т2)')<0)names.push(e.n+' (Т2)');}
+   if(e2){var e=ById(e2);if(e&&names.indexOf(e.n+' (Т2)')<0)names.push(e.n+' (Т2)');}
+  });
+  var el=document.getElementById('dls_'+d);
+  if(el)el.textContent=names.join(' + ')||'—';
+  // T1 revenue
+  var cn=N(document.getElementById('cn_'+d));
+  var ct=N(document.getElementById('ct_'+d));
+  var rel=document.getElementById('dlrv_'+d);
+  if(rel)rel.textContent=(cn+ct)?F(cn+ct)+'₽':'—';
+  // T2 revenue
+  var t2v=t2PerDay[d]||0;
+  var rel2=document.getElementById('dlrv2_'+d);
+  if(rel2)rel2.textContent=t2v?F(t2v)+'₽':'—';
+ }
+}
+
+// ════════════════════════════════════════════════════
+// SHEET 6: WEEKLY
+// ════════════════════════════════════════════════════
+function renderWeekly(){
+ let h=`<div class="st">📊 Недельные отчёты</div>
+ <div class="note">Главный инструмент руководителя. 5 минут на чтение раз в неделю. Выручка и средний KPI подтягиваются автоматически, но можно поправить вручную.</div>`;
+ getWeeks().forEach(w=>{
+  h+=`<div class="rb"><h3>📅 Неделя ${w.n}: ${w.l}</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+   <div><label style="font-size:12px;color:var(--muted);font-weight:700">Выручка Т1</label><input class="ci ci-n" id="wk${w.n}t1" placeholder="0" style="border:2px solid var(--border);border-radius:8px;padding:8px;width:100%;font-size:16px"></div>
+   <div><label style="font-size:12px;color:var(--muted);font-weight:700">Выручка Т2</label><input class="ci ci-n" id="wk${w.n}t2" placeholder="0" style="border:2px solid var(--border);border-radius:8px;padding:8px;width:100%;font-size:16px"></div>
+  </div>`;
+  ENF.forEach(e=>{
+   h+=`<div style="display:flex;gap:8px;align-items:center;margin:6px 0">
+    <span style="width:80px;font-weight:700;font-size:14px">${e.n}</span>
+    <input class="ci ci-s" id="wk${w.n}${e.id}k" placeholder="KPI" style="border:2px solid var(--border);border-radius:6px;padding:5px;width:50px">
+    <input class="ci ci-w" id="wk${w.n}${e.id}n" placeholder="Замечания..." style="border:2px solid var(--border);border-radius:6px;padding:5px">
+   </div>`;
+  });
+  h+=`<div id="wk${w.n}sf" style="margin-top:10px;padding:10px;background:#fffbeb;border-radius:8px;border-left:4px solid #d97706;font-size:13px;color:#78350f;display:none"><b>🔐 Сейф:</b> <span id="wk${w.n}sfT"></span></div>
+  <div style="margin-top:10px"><label style="font-size:12px;color:var(--muted);font-weight:800">⚠️ Проблемы</label><textarea id="wk${w.n}p" placeholder="1. ..."></textarea></div>
+  <div style="margin-top:8px"><label style="font-size:12px;color:var(--muted);font-weight:800">✅ Решено</label><textarea id="wk${w.n}s" placeholder="1. ..."></textarea></div>
+  <div style="margin-top:8px"><label style="font-size:12px;color:var(--red);font-weight:800">🔴 Нужно ваше решение</label><textarea id="wk${w.n}d" placeholder="1. ..."></textarea></div>
+  <div style="margin-top:8px;padding:12px;background:#f8faff;border-radius:8px;border-left:4px solid var(--blue)">
+   <label style="font-size:12px;color:var(--blue);font-weight:800">💬 Ответ руководителя</label><textarea id="wk${w.n}a" placeholder="..."></textarea></div>
+  <div style="margin-top:10px;text-align:right"><button class="btn btn-b btn-sm" onclick="dlWeekReport(${w.n})">📥 Скачать неделю ${w.n}</button></div></div>`;
+ });
+ document.getElementById('s6').innerHTML=h;
+}
+
+function syncWeeklyRev(){
+ var weeks=getWeeks();
+ // Build T2 per-day data
+ var t2d={};document.querySelectorAll('#t2Tb tr').forEach(function(tr){
+  var tid=parseInt(tr.id.replace('t2_',''));
+  var dd=parseInt(document.getElementById('t2d_'+tid)?.value)||0;
+  if(dd){t2d[dd]=(t2d[dd]||0)+N(document.getElementById('t2cn_'+tid))+N(document.getElementById('t2ct_'+tid));}
+ });
+ // Build KPI per employee per day
+ var kpiPerDay={};
+ kpiRows.forEach(function(id){
+  var emp=document.getElementById('ke_'+id)?.value;
+  var day=parseInt(document.getElementById('kd_'+id)?.value)||0;
+  if(!emp||!day)return;
+  var sc=0;for(var i=1;i<=5;i++)if(document.getElementById('k'+i+'_'+id)?.checked)sc++;
+  if(!kpiPerDay[emp])kpiPerDay[emp]={};
+  kpiPerDay[emp][day]=sc;
+ });
+ weeks.forEach(function(w){
+  var s=parseInt(w.l.split('–')[0]),e=parseInt(w.l.split('–')[1]);
+  var t1=0,t2=0;
+  for(var d=s;d<=e;d++){
+   t1+=N(document.getElementById('cn_'+d))+N(document.getElementById('ct_'+d));
+   t2+=(t2d[d]||0);
+  }
+  var el1=document.getElementById('wk'+w.n+'t1');
+  var el2=document.getElementById('wk'+w.n+'t2');
+  if(el1&&!el1.dataset.manual)el1.value=t1||'';
+  if(el2&&!el2.dataset.manual)el2.value=t2||'';
+  // Auto-fill KPI average per employee
+  ENF.forEach(function(emp){
+   var kEl=document.getElementById('wk'+w.n+emp.id+'k');
+   if(!kEl||kEl.dataset.manual)return;
+   var sum=0,cnt=0;
+   for(var d=s;d<=e;d++){
+    if(kpiPerDay[emp.id]&&kpiPerDay[emp.id][d]!==undefined){sum+=kpiPerDay[emp.id][d];cnt++;}
+   }
+   if(cnt>0)kEl.value=(sum/cnt).toFixed(1);else kEl.value='';
+  });
+  // Auto-fill safe summary for the week
+  var sfCnt=0,sfSum=0,sfDone=0,sfPh=0;
+  safeEnvRows.forEach(function(id){
+   var dd=parseInt(document.getElementById('sfEd_'+id)?.value)||0;
+   if(dd<s||dd>e)return;
+   sfCnt++;
+   sfSum+=parseInt(document.getElementById('sfEa_'+id)?.value)||0;
+   if(document.getElementById('sfEk_'+id)?.checked)sfDone++;
+   if(document.getElementById('sfEp_'+id)?.checked)sfPh++;
+  });
+  var sfIncAmt=0,sfIncCnt=0;
+  safeIncRows.forEach(function(id){
+   var dd=parseInt(document.getElementById('sfId_'+id)?.value)||0;
+   if(dd<s||dd>e)return;
+   sfIncCnt++;
+   sfIncAmt+=parseInt(document.getElementById('sfIa_'+id)?.value)||0;
+  });
+  var sfDiv=document.getElementById('wk'+w.n+'sf');
+  var sfTxt=document.getElementById('wk'+w.n+'sfT');
+  if(sfDiv&&sfTxt){
+   if(sfCnt||sfIncCnt){sfDiv.style.display='';sfTxt.innerHTML=sfCnt+' конв. | '+F(sfSum)+'₽ | Положено: '+sfDone+'/'+sfCnt+' | Фото: '+sfPh+'/'+sfCnt+(sfIncCnt?' | <b>Инкасс.:</b> '+sfIncCnt+' ('+F(sfIncAmt)+'₽) | <b>Остаток:</b> '+F(sfSum-sfIncAmt)+'₽':'');}
+   else{sfDiv.style.display='none';}
+  }
+ });
+}
+
+function dlWeekReport(wn){
+ recalcAll();
+ var w=getWeeks().find(function(x){return x.n===wn;});
+ if(!w){alert('Неделя не найдена');return;}
+ var t1=document.getElementById('wk'+wn+'t1')?.value||'0';
+ var t2=document.getElementById('wk'+wn+'t2')?.value||'0';
+ var tot=parseInt(t1)+parseInt(t2);
+ var empRows='';
+ ENF.forEach(function(e){
+  var k=document.getElementById('wk'+wn+e.id+'k')?.value||'—';
+  var n=document.getElementById('wk'+wn+e.id+'n')?.value||'';
+  empRows+='<tr><td><b>'+e.n+'</b></td><td style="text-align:center;font-weight:700">'+k+'</td><td>'+n+'</td></tr>';
+ });
+ var prob=document.getElementById('wk'+wn+'p')?.value||'—';
+ var solved=document.getElementById('wk'+wn+'s')?.value||'—';
+ var decide=document.getElementById('wk'+wn+'d')?.value||'—';
+ var answer=document.getElementById('wk'+wn+'a')?.value||'';
+ // Safe data for this week
+ var s=parseInt(w.l.split('–')[0]),e=parseInt(w.l.split('–')[1]);
+ var sfWkRows='',sfWkTot=0,sfWkCount=0,sfWkDone=0,sfWkPhoto=0;
+ safeEnvRows.forEach(function(id){
+  var dd=parseInt(document.getElementById('sfEd_'+id)?.value)||0;
+  if(dd<s||dd>e)return;
+  sfWkCount++;
+  var loc=document.getElementById('sfEl_'+id)?.value==='t2'?'Т2':'Т1';
+  var who=document.getElementById('sfEw_'+id)?.value;var whoN=ById(who)?.n||who||'—';
+  var amt=parseInt(document.getElementById('sfEa_'+id)?.value)||0;sfWkTot+=amt;
+  var done=document.getElementById('sfEk_'+id)?.checked;if(done)sfWkDone++;
+  var ph=document.getElementById('sfEp_'+id)?.checked;if(ph)sfWkPhoto++;
+  var cmt=document.getElementById('sfEc_'+id)?.value||'';
+  sfWkRows+='<tr><td>'+String(dd).padStart(2,'0')+'</td><td>'+loc+'</td><td>'+whoN+'</td><td style="text-align:right;font-weight:700">'+F(amt)+'₽</td><td style="text-align:center">'+(done?'✓':'✗')+'</td><td style="text-align:center">'+(ph?'📷':'—')+'</td><td>'+cmt+'</td></tr>';
+ });
+ var sfWkIncAmt=0,sfWkIncCnt=0;
+ safeIncRows.forEach(function(id){
+  var dd=parseInt(document.getElementById('sfId_'+id)?.value)||0;
+  if(dd<s||dd>e)return;
+  sfWkIncCnt++;
+  sfWkIncAmt+=parseInt(document.getElementById('sfIa_'+id)?.value)||0;
+ });
+ var sfWkHtml='';
+ if(sfWkCount||sfWkIncCnt){
+  sfWkHtml='<h2>🔐 Сейф — конверты за неделю</h2>'
+   +'<p style="margin-bottom:8px;color:#475569"><b>Конвертов:</b> '+sfWkCount+' | <b>Положено:</b> '+sfWkDone+'/'+sfWkCount+' | <b>Фото:</b> '+sfWkPhoto+'/'+sfWkCount+' | <b>Сумма:</b> '+F(sfWkTot)+'₽'
+   +(sfWkIncCnt?' | <b>Инкасс.:</b> '+sfWkIncCnt+' ('+F(sfWkIncAmt)+'₽) | <b>Остаток:</b> '+F(sfWkTot-sfWkIncAmt)+'₽':'')+'</p>'
+   +(sfWkCount?'<table><thead><tr><th>День</th><th>Точка</th><th>Кто</th><th>Сумма</th><th>Полож.</th><th>📷</th><th>Коммент.</th></tr></thead><tbody>'+sfWkRows+'</tbody></table>':'');
+ }
+ var html='<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Неделя '+wn+' — '+mLabel()+' — YES VR</title>'
+  +'<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;max-width:800px;margin:0 auto;padding:40px 30px;color:#1e293b;font-size:15px;line-height:1.6}'
+  +'h1{font-size:24px;border-bottom:4px solid #2563eb;padding-bottom:10px;margin-bottom:16px}'
+  +'h2{font-size:17px;margin:24px 0 10px;padding:8px 14px;background:#f1f5f9;border-radius:8px;border-left:5px solid #2563eb}'
+  +'table{width:100%;border-collapse:collapse;margin-bottom:16px}th{background:#f1f5f9;padding:8px 12px;text-align:left;border:1px solid #e2e8f0;font-size:12px;text-transform:uppercase}td{padding:8px 12px;border:1px solid #e2e8f0}'
+  +'.box{padding:14px;border-radius:8px;margin-bottom:12px;white-space:pre-line}'
+  +'.footer{margin-top:40px;padding-top:14px;border-top:2px solid #e2e8f0;color:#94a3b8;font-size:12px;display:flex;justify-content:space-between}'
+  +'</style></head><body>'
+  +'<h1>📊 Недельный отчёт — Неделя '+wn+'</h1>'
+  +'<p style="color:#64748b;margin-bottom:20px"><b>Период:</b> '+w.l+' — '+mLabel()+'</p>'
+  +'<h2>💰 Выручка</h2><table>'
+  +'<tr><th>Точка 1</th><th>Точка 2</th><th>Итого</th></tr>'
+  +'<tr><td style="font-weight:700;font-size:18px">'+F(parseInt(t1))+'₽</td><td style="font-weight:700;font-size:18px">'+F(parseInt(t2))+'₽</td><td style="font-weight:900;font-size:20px;color:#2563eb">'+F(tot)+'₽</td></tr>'
+  +'</table>'
+  +'<h2>👥 Сотрудники</h2><table><thead><tr><th>Имя</th><th>KPI</th><th>Замечания</th></tr></thead><tbody>'+empRows+'</tbody></table>'
+  +sfWkHtml
+  +'<h2>⚠️ Проблемы</h2><div class="box" style="background:#fef2f2;border-left:4px solid #dc2626">'+prob+'</div>'
+  +'<h2>✅ Решено</h2><div class="box" style="background:#f0fdf4;border-left:4px solid #16a34a">'+solved+'</div>'
+  +'<h2>🔴 Нужно ваше решение</h2><div class="box" style="background:#fffbeb;border-left:4px solid #d97706">'+decide+'</div>'
+  +(answer?'<h2>💬 Ответ руководителя</h2><div class="box" style="background:#eff6ff;border-left:4px solid #2563eb">'+answer+'</div>':'')
+  +'<div class="footer"><span>Сформировано: '+new Date().toLocaleDateString('ru-RU')+'</span><span>YES VR</span></div>'
+  +'</body></html>';
+ dlFile('Неделя_'+wn+'_'+MNR[M]+Y+'.html',html);
+}
+
+// ════════════════════════════════════════════════════
+// SHEET 7: ANALYTICS
+// ════════════════════════════════════════════════════
+function renderAnalytics(){
+ document.getElementById('s7').innerHTML=`
+  <div class="st">📈 Аналитика</div>
+  <div class="note">Графики строятся из Кассы и KPI автоматически.</div>
+  <div class="cards" id="anlC"></div>
+  <div class="cw"><h3>Выручка по дням — Т1</h3><canvas id="chR" height="280"></canvas></div>
+  <div class="cw"><h3>Выручка по дням — Т2</h3><canvas id="chR2" height="220"></canvas></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+   <div class="cw"><h3>Нал / Переводы (общ.)</h3><canvas id="chP" height="260"></canvas></div>
+   <div class="cw"><h3>Период 1 vs 2</h3><canvas id="chPr" height="260"></canvas></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+   <div class="cw"><h3>Т1 vs Т2</h3><canvas id="chT" height="260"></canvas></div>
+   <div class="cw"><h3>Средний KPI</h3><canvas id="chK" height="260"></canvas></div>
+  </div>
+  <div class="cw" id="anlPur" style="display:none"><h3>🛒 Закупки по категориям</h3><canvas id="chPur" height="280"></canvas></div>`;
+}
+
+function drawCharts(){
+ // Revenue bars
+ const c1=document.getElementById('chR');if(!c1)return;
+ c1.width=c1.parentElement.clientWidth-40;c1.height=280;
+ const x1=c1.getContext('2d'),W=c1.width,H=c1.height;x1.clearRect(0,0,W,H);
+ const data=[];let mx=0;
+ for(let d=1;d<=DAYS;d++){const v=N(document.getElementById(`cn_${d}`))+N(document.getElementById(`ct_${d}`));data.push(v);if(v>mx)mx=v;}
+ if(!mx)mx=1;
+ const pl=55,pr=10,pt=10,pb=35,cw=W-pl-pr,ch=H-pt-pb,bw=Math.max(cw/DAYS-3,5);
+ x1.strokeStyle='#e2e8f0';x1.lineWidth=1;
+ for(let i=0;i<=4;i++){const y=pt+ch*(1-i/4);x1.beginPath();x1.moveTo(pl,y);x1.lineTo(W-pr,y);x1.stroke();
+  x1.fillStyle='#94a3b8';x1.font='11px sans-serif';x1.textAlign='right';x1.fillText(F(Math.round(mx*i/4)),pl-6,y+4);}
+ data.forEach((v,i)=>{const x=pl+(cw/DAYS)*i+(cw/DAYS-bw)/2,bh=(v/mx)*ch,y=pt+ch-bh;
+  x1.fillStyle=i<15?'#3b82f6':'#8b5cf6';x1.fillRect(x,y,bw,bh);
+  x1.fillStyle='#475569';x1.font='10px sans-serif';x1.textAlign='center';x1.fillText(i+1,x+bw/2,H-pb+16);});
+ const sx=pl+(cw/DAYS)*15;x1.strokeStyle='#ef4444';x1.lineWidth=2;x1.setLineDash([5,5]);
+ x1.beginPath();x1.moveTo(sx,pt);x1.lineTo(sx,H-pb);x1.stroke();x1.setLineDash([]);
+
+ // Pie
+ const c2=document.getElementById('chP');c2.width=c2.parentElement.clientWidth-40;c2.height=260;
+ const x2=c2.getContext('2d');x2.clearRect(0,0,c2.width,c2.height);
+ let cs=0,ts=0;for(let d=1;d<=DAYS;d++){cs+=N(document.getElementById(`cn_${d}`));ts+=N(document.getElementById(`ct_${d}`));}
+ const tot=cs+ts;
+ if(tot>0){const cx=c2.width/2-30,cy=c2.height/2,r=Math.min(c2.width,c2.height)/2-35;let a=-Math.PI/2;
+  [{v:cs,c:'#22c55e',l:'Нал'},{v:ts,c:'#3b82f6',l:'Перевод'}].forEach(s=>{
+   const sa=s.v/tot*Math.PI*2;x2.beginPath();x2.moveTo(cx,cy);x2.arc(cx,cy,r,a,a+sa);x2.fillStyle=s.c;x2.fill();
+   const mid=a+sa/2,lx=cx+Math.cos(mid)*r*.6,ly=cy+Math.sin(mid)*r*.6;
+   x2.fillStyle='#fff';x2.font='bold 14px sans-serif';x2.textAlign='center';x2.fillText(Math.round(s.v/tot*100)+'%',lx,ly+5);a+=sa;});
+  let ly=18;[{c:'#22c55e',l:'Нал: '+F(cs)+'₽'},{c:'#3b82f6',l:'Пер: '+F(ts)+'₽'}].forEach(s=>{
+   x2.fillStyle=s.c;x2.fillRect(c2.width-100,ly,12,12);x2.fillStyle='#334155';x2.font='12px sans-serif';x2.textAlign='left';x2.fillText(s.l,c2.width-84,ly+10);ly+=18;});
+ }else{x2.fillStyle='#94a3b8';x2.font='15px sans-serif';x2.textAlign='center';x2.fillText('Нет данных',c2.width/2,c2.height/2);}
+
+ // Periods
+ const c3=document.getElementById('chPr');c3.width=c3.parentElement.clientWidth-40;c3.height=260;
+ const x3=c3.getContext('2d');x3.clearRect(0,0,c3.width,c3.height);
+ let p1v=0,p2v=0;for(let d=1;d<=15;d++)p1v+=N(document.getElementById(`cn_${d}`))+N(document.getElementById(`ct_${d}`));
+ for(let d=16;d<=DAYS;d++)p2v+=N(document.getElementById(`cn_${d}`))+N(document.getElementById(`ct_${d}`));
+ const mx3=Math.max(p1v,p2v,1),cw3=(c3.width-20)/2,ch3=c3.height-80;
+ [{v:p1v,l:'Период 1',c:'#3b82f6',x:5},{v:p2v,l:'Период 2',c:'#8b5cf6',x:10+cw3}].forEach(b=>{
+  const bw2=cw3*.6,bh2=(b.v/mx3)*ch3,x=b.x+(cw3-bw2)/2,y=40+ch3-bh2;
+  x3.fillStyle=b.c;x3.fillRect(x,y,bw2,bh2);
+  x3.fillStyle='#fff';x3.font='bold 15px sans-serif';x3.textAlign='center';
+  if(bh2>28)x3.fillText(F(b.v)+'₽',x+bw2/2,y+bh2/2+6);
+  x3.fillStyle='#334155';x3.font='13px sans-serif';x3.fillText(b.l,x+bw2/2,c3.height-12);});
+
+ // KPI bars
+ const c4=document.getElementById('chK');c4.width=c4.parentElement.clientWidth-40;c4.height=220;
+ const x4=c4.getContext('2d');x4.clearRect(0,0,c4.width,c4.height);
+ const emps=ENF.filter(e=>kpiData[e.id]&&(kpiData[e.id].p1.sh+kpiData[e.id].p2.sh)>0);
+ if(!emps.length){x4.fillStyle='#94a3b8';x4.font='15px sans-serif';x4.textAlign='center';x4.fillText('Добавьте KPI записи',c4.width/2,110);return;}
+ const plk=90,cw4=c4.width-plk-30,ch4=c4.height-20,bh4=Math.min(ch4/emps.length-8,32);
+ emps.forEach((e,i)=>{
+  const s1=kpiData[e.id].p1,s2=kpiData[e.id].p2,tsh=s1.sh+s2.sh;
+  const avg=(s1.tot+s2.tot)/tsh;
+  const y=10+i*(ch4/emps.length)+(ch4/emps.length-bh4)/2;
+  const bwk=(avg/5)*cw4,col=avg>=4.5?'#22c55e':avg>=3.5?'#f59e0b':'#ef4444';
+  x4.fillStyle=col;x4.fillRect(plk,y,bwk,bh4);
+  x4.fillStyle='#334155';x4.font='13px sans-serif';x4.textAlign='right';x4.fillText(e.n,plk-10,y+bh4/2+5);
+  x4.fillStyle='#fff';x4.font='bold 13px sans-serif';x4.textAlign='left';
+  if(bwk>45)x4.fillText(avg.toFixed(1)+'/5',plk+10,y+bh4/2+5);});
+
+ // T2 revenue bars
+ const c5=document.getElementById('chR2');if(c5){
+  c5.width=c5.parentElement.clientWidth-40;c5.height=220;
+  const x5=c5.getContext('2d');x5.clearRect(0,0,c5.width,c5.height);
+  // Build T2 per-day data
+  const t2d={};document.querySelectorAll('#t2Tb tr').forEach(tr=>{
+   const tid=parseInt(tr.id.replace('t2_',''));
+   const dd=parseInt(document.getElementById('t2d_'+tid)?.value)||0;
+   if(dd){t2d[dd]=(t2d[dd]||0)+N(document.getElementById('t2cn_'+tid))+N(document.getElementById('t2ct_'+tid));}});
+  const d2=[];let mx5=0;for(let d=1;d<=DAYS;d++){const v=t2d[d]||0;d2.push(v);if(v>mx5)mx5=v;}
+  if(!mx5)mx5=1;
+  const W5=c5.width,H5=c5.height,pl5=55,pr5=10,pt5=10,pb5=35,cw5=W5-pl5-pr5,ch5=H5-pt5-pb5,bw5=Math.max(cw5/DAYS-3,5);
+  x5.strokeStyle='#e2e8f0';x5.lineWidth=1;
+  for(let i=0;i<=3;i++){const y=pt5+ch5*(1-i/3);x5.beginPath();x5.moveTo(pl5,y);x5.lineTo(W5-pr5,y);x5.stroke();
+   x5.fillStyle='#94a3b8';x5.font='11px sans-serif';x5.textAlign='right';x5.fillText(F(Math.round(mx5*i/3)),pl5-6,y+4);}
+  d2.forEach((v,i)=>{const x=pl5+(cw5/DAYS)*i+(cw5/DAYS-bw5)/2,bh=(v/mx5)*ch5,y=pt5+ch5-bh;
+   x5.fillStyle='#f59e0b';x5.fillRect(x,y,bw5,bh);
+   x5.fillStyle='#475569';x5.font='10px sans-serif';x5.textAlign='center';x5.fillText(i+1,x+bw5/2,H5-pb5+16);});
+ }
+
+ // T1 vs T2 chart
+ const c6=document.getElementById('chT');if(c6){
+  c6.width=c6.parentElement.clientWidth-40;c6.height=260;
+  const x6=c6.getContext('2d');x6.clearRect(0,0,c6.width,c6.height);
+  const allR=p1v+p2v;
+  let t2R=0;document.querySelectorAll('#t2Tb tr').forEach(tr=>{
+   const id=parseInt(tr.id.replace('t2_',''));t2R+=N(document.getElementById('t2cn_'+id))+N(document.getElementById('t2ct_'+id));});
+  const mx6=Math.max(allR,t2R,1),cw6=(c6.width-20)/2,ch6=c6.height-80;
+  [{v:allR,l:'Точка 1',c:'#3b82f6',x:5},{v:t2R,l:'Точка 2',c:'#f59e0b',x:10+cw6}].forEach(b=>{
+   const bw2=cw6*.6,bh2=(b.v/mx6)*ch6,x=b.x+(cw6-bw2)/2,y=40+ch6-bh2;
+   x6.fillStyle=b.c;x6.fillRect(x,y,bw2,bh2);
+   x6.fillStyle='#fff';x6.font='bold 15px sans-serif';x6.textAlign='center';
+   if(bh2>28)x6.fillText(F(b.v)+'₽',x+bw2/2,y+bh2/2+6);
+   x6.fillStyle='#334155';x6.font='13px sans-serif';x6.fillText(b.l,x+bw2/2,c6.height-12);});
+ }
+
+ // Analytics cards
+ const allR2=p1v+p2v;let t2R2=0;document.querySelectorAll('#t2Tb tr').forEach(tr=>{
+  const id=parseInt(tr.id.replace('t2_',''));t2R2+=N(document.getElementById(`t2cn_${id}`))+N(document.getElementById(`t2ct_${id}`));});
+ document.getElementById('anlC').innerHTML=`
+  <div class="cd cb"><div class="lb">Выручка общ.</div><div class="vl">${F(allR2+t2R2)}₽</div></div>
+  <div class="cd cg"><div class="lb">Т1 выручка</div><div class="vl">${F(allR2)}₽</div></div>
+  <div class="cd" style="border-color:#f59e0b"><div class="lb">Т2 выручка</div><div class="vl" style="color:#f59e0b">${F(t2R2)}₽</div></div>
+  <div class="cd cp"><div class="lb">Период 1</div><div class="vl">${F(p1v)}₽</div></div>
+  <div class="cd" style="border-color:#8b5cf6"><div class="lb">Период 2</div><div class="vl" style="color:#8b5cf6">${F(p2v)}₽</div></div>
+  <div class="cd ca"><div class="lb">Ср/день</div><div class="vl">${F(Math.round((allR2+t2R2)/DAYS))}₽</div></div>`;
+
+ // Закупки — диаграмма по категориям внизу
+ var purCats={};var purTotA=0;
+ document.querySelectorAll('#purTb tr').forEach(function(tr){
+  var id=parseInt(tr.id.replace('pur_',''));
+  var cat=document.getElementById('purc_'+id)?.value||'other';
+  var amt=N(document.getElementById('pura_'+id));
+  purTotA+=amt;
+  var catName={'snacks':'Батончики/снеки','soda':'Сладкая вода','energy':'Энергетики','water':'Вода','cleaning':'Хозтовары','office':'Канцелярия','other':'Другое'}[cat]||cat;
+  purCats[catName]=(purCats[catName]||0)+amt;
+ });
+ var anlPurEl=document.getElementById('anlPur');
+ if(purTotA>0&&anlPurEl){
+  anlPurEl.style.display='';
+  // Горизонтальная столбчатая диаграмма
+  var c7=document.getElementById('chPur');c7.width=c7.parentElement.clientWidth-40;c7.height=280;
+  var x7=c7.getContext('2d');x7.clearRect(0,0,c7.width,c7.height);
+  var cats=Object.entries(purCats).sort(function(a,b){return b[1]-a[1];});
+  var mxP=cats[0]?cats[0][1]:1;
+  var colors=['#7c3aed','#a78bfa','#c4b5fd','#8b5cf6','#6d28d9','#ddd6fe','#4c1d95'];
+  var plP=130,cwP=c7.width-plP-80,chP=c7.height-20,bhP=Math.min(chP/cats.length-8,36);
+  cats.forEach(function(cat,i){
+   var y=10+i*(chP/cats.length)+(chP/cats.length-bhP)/2;
+   var bw=(cat[1]/mxP)*cwP;
+   x7.fillStyle=colors[i%colors.length];x7.fillRect(plP,y,bw,bhP);
+   x7.fillStyle='#334155';x7.font='13px sans-serif';x7.textAlign='right';x7.fillText(cat[0],plP-10,y+bhP/2+5);
+   x7.fillStyle='#fff';x7.font='bold 13px sans-serif';x7.textAlign='left';
+   if(bw>60)x7.fillText(F(cat[1])+'₽',plP+10,y+bhP/2+5);
+   else{x7.fillStyle='#334155';x7.fillText(F(cat[1])+'₽',plP+bw+8,y+bhP/2+5);}
+  });
+  // Добавляем карточку итого закупок
+  document.getElementById('anlC').innerHTML+=`
+   <div class="cd" style="border-color:#7c3aed"><div class="lb">🛒 Закупки</div><div class="vl" style="color:#7c3aed">${F(purTotA)}₽</div><div class="sb">${cats.length} категорий</div></div>`;
+ } else if(anlPurEl){anlPurEl.style.display='none';}
+}
+
+// ════════════════════════════════════════════════════
+// SHEET 8: SAFE (Сейф)
+// ════════════════════════════════════════════════════
+var safeEnvId=0,safeEnvRows=[];
+var safeIncId=0,safeIncRows=[];
+
+function renderSafe(){
+ let h=`<div class="st">🔐 Сейф — конверты и инкассация</div>
+ <div class="note">Здесь фиксируется каждый конверт, положенный в сейф после смены (по точкам), и проводятся инкассации. Данные попадают в отчёты.</div>`;
+
+ // Envelopes section
+ h+=`<div class="st" style="font-size:16px">📨 Конверты после смен</div>
+ <div class="note note-g">После каждой смены сотрудник кладёт наличку в конверт и кладёт в сейф. Старший админ записывает это сюда.</div>
+ <div class="bg-act"><button class="btn btn-b" onclick="addSafeEnv()">+ Добавить конверт</button></div>
+ <div class="tw"><table><thead><tr>
+  <th>Дата</th><th>Точка</th><th>Кто положил</th><th>Сумма ₽</th><th>Положен ✓</th><th>📷</th><th>Комментарий</th><th></th>
+ </tr></thead><tbody id="sfEnvTb"></tbody>
+ <tfoot><tr class="trow"><td colspan="3"><b>Итого в сейфе</b></td><td class="r" id="sfEnvTot"><b>0₽</b></td><td colspan="4"></td></tr></tfoot></table></div>`;
+
+ // Collection (инкассация) section
+ h+=`<div class="st" style="font-size:16px;margin-top:20px">💼 Инкассация</div>
+ <div class="note note-g">Когда руководитель/ответственный забирает деньги из сейфа — фиксируется инкассация: сколько конвертов, ожидаемая сумма, сверено или нет, сейф очищен.</div>
+ <div class="bg-act"><button class="btn btn-b" onclick="addSafeInc()">+ Инкассация</button></div>
+ <div class="tw"><table><thead><tr>
+  <th>Дата</th><th>Кто провёл</th><th>Конвертов</th><th>Ожидаемая ₽</th><th>Факт ₽</th><th>Сверено ✓</th><th>Сейф очищен ✓</th><th>📷</th><th>Комментарий</th><th></th>
+ </tr></thead><tbody id="sfIncTb"></tbody></table></div>`;
+
+ // Summary cards
+ h+=`<div class="cards" id="sfCards"></div>`;
+
+ document.getElementById('s8').innerHTML=h;
+}
+
+function addSafeEnv(data){
+ var r=data||{day:'',loc:'t1',who:'',amount:'',done:false,photo:false,comment:''};
+ var id=safeEnvId++;safeEnvRows.push(id);
+ var tb=document.getElementById('sfEnvTb');if(!tb)return;
+ var tr=document.createElement('tr');tr.id='sfE_'+id;
+ tr.innerHTML='<td><select class="ci ci-s" id="sfEd_'+id+'" onchange="sortSafeEnv();recalcSafe()">'+dayOpts()+'</select></td>'
+  +'<td><select class="ci ci-xs" id="sfEl_'+id+'" onchange="recalcSafe()"><option value="t1">Т1</option><option value="t2">Т2</option></select></td>'
+  +'<td><select class="ci" id="sfEw_'+id+'" onchange="recalcSafe()">'+empAll()+'</select></td>'
+  +'<td><input class="ci ci-n" id="sfEa_'+id+'" value="'+r.amount+'" placeholder="0" oninput="recalcSafe()"></td>'
+  +'<td style="text-align:center"><input type="checkbox" class="ck" id="sfEk_'+id+'" '+(r.done?'checked':'')+' onchange="recalcSafe()"></td>'
+  +'<td style="text-align:center"><input type="checkbox" class="ck" id="sfEp_'+id+'" '+(r.photo?'checked':'')+'></td>'
+  +'<td><input class="ci ci-w" id="sfEc_'+id+'" value="'+(r.comment||'')+'" placeholder="..."></td>'
+  +'<td><button class="btn btn-r btn-sm" onclick="delSafeEnv('+id+')">✕</button></td>';
+ tb.appendChild(tr);
+ if(r.day)document.getElementById('sfEd_'+id).value=r.day;
+ if(r.loc)document.getElementById('sfEl_'+id).value=r.loc;
+ if(r.who)document.getElementById('sfEw_'+id).value=r.who;
+ sortSafeEnv();
+ recalcSafe();
+}
+
+function delSafeEnv(id){document.getElementById('sfE_'+id)?.remove();safeEnvRows=safeEnvRows.filter(x=>x!==id);recalcSafe();}
+
+function sortSafeEnv(){
+ var tb=document.getElementById('sfEnvTb');if(!tb)return;
+ var rows=[...tb.querySelectorAll('tr')];
+ rows.sort(function(a,b){
+  var da=parseInt(a.querySelector('[id^="sfEd_"]')?.value)||0;
+  var db=parseInt(b.querySelector('[id^="sfEd_"]')?.value)||0;
+  return da-db;
+ });
+ rows.forEach(function(r){tb.appendChild(r);});
+}
+
+function addSafeInc(data){
+ var r=data||{day:'',who:'',envelopes:'',expected:'',actual:'',verified:false,cleared:false,photo:false,comment:''};
+ var id=safeIncId++;safeIncRows.push(id);
+ var tb=document.getElementById('sfIncTb');if(!tb)return;
+ var tr=document.createElement('tr');tr.id='sfI_'+id;
+ tr.innerHTML='<td><select class="ci ci-s" id="sfId_'+id+'" onchange="sortSafeInc();recalcSafe()">'+dayOpts()+'</select></td>'
+  +'<td><select class="ci" id="sfIw_'+id+'">'+empAllInc()+'</select></td>'
+  +'<td><input class="ci ci-n" id="sfIn_'+id+'" value="'+r.envelopes+'" placeholder="0" style="width:50px"></td>'
+  +'<td><input class="ci ci-n" id="sfIe_'+id+'" value="'+r.expected+'" placeholder="авто" oninput="this.dataset.manual=\'1\';recalcSafe()"></td>'
+  +'<td><input class="ci ci-n" id="sfIa_'+id+'" value="'+r.actual+'" placeholder="0" oninput="recalcSafe()"></td>'
+  +'<td style="text-align:center"><input type="checkbox" class="ck" id="sfIv_'+id+'" '+(r.verified?'checked':'')+'></td>'
+  +'<td style="text-align:center"><input type="checkbox" class="ck" id="sfIc_'+id+'" '+(r.cleared?'checked':'')+'></td>'
+  +'<td style="text-align:center"><input type="checkbox" class="ck" id="sfIph_'+id+'" '+(r.photo?'checked':'')+'></td>'
+  +'<td><input class="ci ci-w" id="sfIm_'+id+'" value="'+(r.comment||'')+'" placeholder="..."></td>'
+  +'<td><button class="btn btn-r btn-sm" onclick="delSafeInc('+id+')">✕</button></td>';
+ tb.appendChild(tr);
+ if(r.day)document.getElementById('sfId_'+id).value=r.day;
+ if(r.who)document.getElementById('sfIw_'+id).value=r.who;
+ sortSafeInc();
+ recalcSafe();
+}
+
+function delSafeInc(id){document.getElementById('sfI_'+id)?.remove();safeIncRows=safeIncRows.filter(x=>x!==id);recalcSafe();}
+
+function sortSafeInc(){
+ var tb=document.getElementById('sfIncTb');if(!tb)return;
+ var rows=[...tb.querySelectorAll('tr')];
+ rows.sort(function(a,b){
+  var da=parseInt(a.querySelector('[id^="sfId_"]')?.value)||0;
+  var db=parseInt(b.querySelector('[id^="sfId_"]')?.value)||0;
+  return da-db;
+ });
+ rows.forEach(function(r){tb.appendChild(r);});
+}
+
+function recalcSafe(){
+ var totEnv=0,t1Env=0,t2Env=0,doneCount=0;
+ // Собираем конверты с их датами
+ var envByDay=[];
+ safeEnvRows.forEach(function(id){
+  var a=N(document.getElementById('sfEa_'+id));
+  var loc=document.getElementById('sfEl_'+id)?.value;
+  var done=document.getElementById('sfEk_'+id)?.checked;
+  var day=parseInt(document.getElementById('sfEd_'+id)?.value)||0;
+  if(done)doneCount++;
+  totEnv+=a;
+  if(loc==='t1')t1Env+=a;else t2Env+=a;
+  envByDay.push({day:day,amount:a});
+ });
+ var el=document.getElementById('sfEnvTot');
+ if(el)el.innerHTML='<b>'+F(totEnv)+'₽</b>';
+
+ // Собираем инкассации с датами, считаем факт
+ var totInc=0,incCount=0;
+ var incDates=[];
+ safeIncRows.forEach(function(id){
+  var actual=N(document.getElementById('sfIa_'+id));
+  var day=parseInt(document.getElementById('sfId_'+id)?.value)||0;
+  totInc+=actual;
+  incCount++;
+  if(day)incDates.push({id:id,day:day,actual:actual});
+ });
+ incDates.sort(function(a,b){return a.day-b.day;});
+
+ // Авторасчёт ожидаемой суммы для каждой инкассации
+ safeIncRows.forEach(function(id){
+  var day=parseInt(document.getElementById('sfId_'+id)?.value)||0;
+  if(!day)return;
+  var expEl=document.getElementById('sfIe_'+id);
+  if(!expEl||expEl.dataset.manual)return;
+  // Находим дату предыдущей инкассации (с меньшим днём)
+  var prevDay=0;
+  incDates.forEach(function(inc){
+   if(inc.id!==id&&inc.day<day&&inc.day>prevDay)prevDay=inc.day;
+  });
+  // Считаем сумму конвертов от prevDay+1 до day включительно
+  var expected=0;
+  envByDay.forEach(function(env){
+   if(env.day>prevDay&&env.day<=day)expected+=env.amount;
+  });
+  expEl.value=expected||'';
+ });
+
+ // В сейфе = все конверты − все фактические инкассации
+ var inSafe=totEnv-totInc;
+
+ var cards=document.getElementById('sfCards');
+ if(cards)cards.innerHTML=
+  '<div class="cd '+(inSafe>0?'cb':'cg')+'"><div class="lb">В сейфе сейчас</div><div class="vl">'+F(inSafe)+'₽</div><div class="sb">конвертов: '+safeEnvRows.length+', инкасс.: '+incCount+'</div></div>'
+  +'<div class="cd cg"><div class="lb">Т1 конверты</div><div class="vl">'+F(t1Env)+'₽</div></div>'
+  +'<div class="cd cp"><div class="lb">Т2 конверты</div><div class="vl">'+F(t2Env)+'₽</div></div>'
+  +'<div class="cd ca"><div class="lb">Положено ✓</div><div class="vl">'+doneCount+'/'+safeEnvRows.length+'</div></div>'
+  +'<div class="cd" style="border-color:#7c3aed"><div class="lb">Инкассировано</div><div class="vl" style="color:#7c3aed">'+F(totInc)+'₽</div><div class="sb">'+incCount+' инк.</div></div>';
+ save();
+}
+
+// ════════════════════════════════════════════════════
+// SHEET 9: INSTRUCTIONS
+// ════════════════════════════════════════════════════
+function renderInstructions(){
+document.getElementById('s9').innerHTML=`
+<div class="st" style="font-size:22px">📖 Инструкция для старшего администратора</div>
+<div class="note" style="font-size:15px;line-height:1.8">
+ Это полное руководство по работе с системой управления YES VR.<br>
+ <b>Читай внимательно — здесь описан каждый шаг.</b> Если что-то непонятно — перечитай нужный раздел.
+</div>
+
+<!-- ═══ ОБЩЕЕ ═══ -->
+<div class="rb">
+<h3>🔰 1. Общие принципы работы</h3>
+<p style="margin-bottom:10px">Эта система — <b>единый инструмент</b> для управления сменами, оценками, кассой, зарплатами, такси и отчётами. Открывается по ссылке в браузере (Chrome, Edge).</p>
+<p style="margin-bottom:10px"><b>Как открыть:</b> Перейди по ссылке, которую дал руководитель, введи пароль и приступай к работе.</p>
+<p style="margin-bottom:10px"><b>Где хранятся данные:</b> Данные автоматически сохраняются <b>в облаке</b>. Индикатор «☁ облако» в шапке подтверждает, что данные синхронизированы. Локальная копия хранится в браузере как кэш на случай проблем с интернетом.</p>
+<p style="margin-bottom:10px"><b>⚠️ Важно:</b> Для работы нужен интернет. Если соединение временно пропало — данные сохранятся локально и синхронизируются при следующем сохранении.</p>
+<p style="margin-bottom:10px"><b>Навигация:</b> Вверху — вкладки. Нажимай на нужную для переключения.</p>
+<p><b>Кнопка «🔄 Пересчитать»:</b> Нажимай её после того как заполнил график и KPI — она пересчитывает <b>все</b> вкладки разом: сводку смен, зарплаты, кассу, графики.</p>
+</div>
+
+<!-- ═══ ГРАФИК ═══ -->
+<div class="rb">
+<h3>📅 2. Вкладка «График» — заполнение смен</h3>
+<p style="margin-bottom:10px"><b>Это первое, что ты делаешь.</b> График — основа всего. Из него автоматически создаются записи KPI, записи кассы Т2, считается зарплата.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">Как устроен график:</p>
+<p style="margin-bottom:10px">Каждый день — это отдельная <b>карточка</b>. Выходные дни выделены жёлтым фоном, текущий день — синей рамкой. Дни разделены на <b>Период 1</b> (01–15) и <b>Период 2</b> (16–конец месяца).</p>
+
+<p style="font-weight:700;margin:14px 0 6px">Как заполнять Т1 (основная точка):</p>
+<ol style="margin-left:20px;line-height:2">
+ <li>Открой вкладку «📅 График»</li>
+ <li>В каждой карточке выбери:
+  <ul style="margin-left:16px;margin-top:4px">
+   <li><b>Админ</b> — кто работает администратором на первой точке + часы (10ч / 7ч)</li>
+   <li><b>Ассист.</b> — кто работает ассистентом на первой точке + часы</li>
+  </ul>
+ </li>
+ <li>Если на Т1 нужен <b>третий сотрудник</b> — нажми кнопку «+ Доп. сотрудник» внутри карточки. Появится дополнительная строка с выбором сотрудника, роли (Адм/Асс) и часов. Убрать — кнопка «✕».</li>
+ <li>В поле «Заметки» записывай любую важную информацию:
+  <ul style="margin-left:16px;margin-top:4px">
+   <li>Кто задержался или опоздал (пример: «Ислам опоздал 40 мин»)</li>
+   <li>Кто пришёл раньше или задержался дольше (пример: «Рома вышел на час раньше»)</li>
+   <li>Замены, нестандартные ситуации</li>
+  </ul>
+  <b>Важно:</b> эта информация поможет обосновать доп. начисления или вычеты в «Зарплате» (колонка «Доп.» и «Коммент.»).</li>
+</ol>
+
+<p style="font-weight:700;margin:14px 0 6px">Как заполнять Т2 (вторая точка):</p>
+<ol style="margin-left:20px;line-height:2">
+ <li>Прокрути вкладку вниз до раздела «📍 Смены на Точке 2»</li>
+ <li>Нажми <b>«+ Добавить смену Т2»</b></li>
+ <li>Выбери: день, сотрудника 1, его роль (Адм/Асс), сотрудника 2 (если едут двое), роль, часы</li>
+ <li>Если смена на Т2 не нужна — не добавляй. Удалить запись — кнопка «✕»</li>
+</ol>
+
+<p style="font-weight:700;margin:14px 0 6px">Что происходит автоматически:</p>
+<ul style="margin-left:20px;line-height:2">
+ <li>✅ Внизу карточек появляется <b>сводка смен</b> — сколько смен и часов у каждого за период</li>
+ <li>✅ На вкладке «KPI» автоматически создаются записи для оценки каждой смены (и Т1, и Т2)</li>
+ <li>✅ На вкладке «Касса» автоматически создаются записи для Т2 (из добавленных смен Т2)</li>
+ <li>✅ На вкладке «Зарплата» подтягиваются количество смен, часы и базовая ставка</li>
+</ul>
+
+<p style="font-weight:700;margin:14px 0 6px">Про часы и ставки:</p>
+<ul style="margin-left:20px;line-height:2">
+ <li><b>Админ 7ч</b> = 1 500₽, <b>Админ 10ч</b> = 1 900₽</li>
+ <li><b>Ассистент 7ч</b> = 1 200₽, <b>Ассистент 10ч</b> = 1 650₽</li>
+ <li>Ставка определяется <b>ролью в этот день</b>, а не должностью сотрудника</li>
+</ul>
+</div>
+
+<!-- ═══ KPI ═══ -->
+<div class="rb">
+<h3>⭐ 3. Вкладка «KPI» — оценка смен</h3>
+<p style="margin-bottom:10px">Здесь ты оцениваешь каждую смену каждого сотрудника по 5 критериям.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">Записи создаются автоматически из графика. Тебе нужно только проставить галочки:</p>
+<ol style="margin-left:20px;line-height:2.2">
+ <li><b>1⏰ Пунктуальность</b> — пришёл вовремя (не опоздал)</li>
+ <li><b>2🧹 Подготовка</b> — арена подготовлена к открытию (пропылесосена, протёрта, оборудование заряжено)</li>
+ <li><b>3💰 Касса</b> — пробил все операции сразу после сеанса, касса сверена</li>
+ <li><b>4🔒 Закрытие</b> — конверт с деньгами, зарядка оборудования, мусор, всё по чеклисту</li>
+ <li><b>5👥 Гости</b> — вежливое обслуживание, скрипты, видео, комментарии</li>
+</ol>
+
+<p style="font-weight:700;margin:14px 0 6px">Уборка — два вида (отдельные галочки):</p>
+<p style="margin-bottom:10px"><b>Полы</b> — мытьё полов, галочка «Полы» → <b>200₽</b>.<br><b>Пылесос</b> — пылесос ковролина, галочка «Пылес.» → <b>100₽</b>.<br>Можно отметить оба за одну смену — сотрудник получит 300₽ за уборку.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">Как это влияет на зарплату:</p>
+<ul style="margin-left:20px;line-height:2">
+ <li><b>5/5</b> за смену → бонус <b>200₽</b></li>
+ <li><b>≤2/5</b> за смену → штраф <b>300₽</b></li>
+ <li>Бонус стабильности (если нет оценок ≤ 3/5): до 5 смен → <b>1 000₽</b>, 5–8 смен → <b>1 500₽</b>, 9+ смен → <b>2 000₽</b></li>
+ <li>Всё это автоматически подтягивается в «Зарплату»</li>
+</ul>
+
+<p style="font-weight:700;margin:14px 0 6px">Ручное добавление:</p>
+<p>Кнопка «+ Вручную» — если нужно добавить запись, которой нет в графике (например, кто-то вышел на подмену).</p>
+</div>
+
+<!-- ═══ КАССА ═══ -->
+<div class="rb">
+<h3>💰 4. Вкладка «Касса» — учёт денег</h3>
+<p style="margin-bottom:10px"><b>Заполняется каждый день</b> после закрытия смены.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">Точка 1 (основная):</p>
+<ol style="margin-left:20px;line-height:2">
+ <li><b>Касса старт</b> — сколько денег было в кассе на момент открытия (размен, обычно 2000–3000₽)</li>
+ <li><b>Нал. приход</b> — сколько наличных получено от клиентов за день</li>
+ <li><b>Переводы</b> — сколько денег получено переводами на карту</li>
+ <li><b>Касса итог</b> — считается автоматически: Старт + Наличные</li>
+ <li><b>Сверено</b> — поставь галочку, когда сверил итог с реальной кассой</li>
+ <li><b>Выручка дня</b> — считается автоматически: Наличные + Переводы</li>
+</ol>
+
+<p style="font-weight:700;margin:14px 0 6px">Точка 2:</p>
+<p style="margin-bottom:10px">Записи создаются автоматически из графика, если кто-то назначен на Т2. Заполни наличные и переводы. Можно добавить запись вручную кнопкой «+ Вручную».</p>
+
+<p style="font-weight:700;margin:14px 0 6px">Итоги:</p>
+<p>Внизу карточки с итогами: общая выручка за месяц, наличные, переводы, среднедневная. Всё считается автоматически.</p>
+</div>
+
+<!-- ═══ ЗАРПЛАТА ═══ -->
+<div class="rb">
+<h3>💳 5. Вкладка «Зарплата» — расчёт выплат</h3>
+<p style="margin-bottom:10px"><b>Заполняется автоматически</b> из графика и KPI. Нажми «🔄 Пересчитать» — и все поля обновятся.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">Что подтягивается автоматически:</p>
+<ul style="margin-left:20px;line-height:2">
+ <li><b>Смен</b> — из графика</li>
+ <li><b>Базовая</b> — сумма ставок за каждый рабочий день (роль × часы; можно вводить любое кол-во часов, расчёт пропорциональный)</li>
+ <li><b>Полы</b> — количество уборок (полы) из KPI × 200₽</li>
+ <li><b>Пылесос</b> — количество уборок (пылесос) из KPI × 100₽</li>
+ <li><b>KPI бонус</b> — количество оценок 5/5 × 200₽</li>
+ <li><b>Стабильность</b> — зависит от кол-ва смен: до 5 смен = 1 000₽, 5–8 = 1 500₽, 9+ = 2 000₽ (при отсутствии оценок ≤ 3/5)</li>
+ <li><b>Штр.KPI</b> — количество оценок ≤ 2/5 × 300₽</li>
+ <li><b>Доп.штраф</b> — ручной ввод суммы + причина; вычитается из ИТОГО</li>
+ <li><b>Т2 доплата</b> — поездки «Т2→Конец смены» × 200₽ (доплата за такси)</li>
+ <li><b>Обеды</b> — количество смен × 100₽; вычитаются из К ВЫПЛАТЕ (как аванс — деньги забраны по факту)</li>
+</ul>
+
+<p style="font-weight:700;margin:14px 0 6px">Ручные корректировки:</p>
+<p style="margin-bottom:10px">Любое поле можно исправить вручную. Поле «Доп.» — для доплат, а рядом «Коммент.» — краткое пояснение за что.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">Аванс и к выплате:</p>
+<p style="margin-bottom:10px">В колонке <b>«Аванс»</b> вводится сумма, уже выплаченная сотруднику авансом за расчётный период. Колонка <b>«К выплате»</b> = ИТОГО − Аванс. В скачиваемом расчётном листе отображается: общая сумма начислений, аванс и остаток к выплате.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">Раджаб:</p>
+<p style="margin-bottom:10px">Фиксированный оклад 50 000₽/мес (25 000₽ за период). Не зависит от смен и KPI. Поле аванса также доступно.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">📥 Скачать расчётный лист:</p>
+<p>Внизу вкладки — кнопки для скачивания расчётного листа каждого сотрудника за каждый период. Файл содержит детализацию по дням, KPI, все начисления, аванс и остаток к выплате. Можно отправить сотруднику или сохранить в архив.</p>
+</div>
+
+<!-- ═══ ТАКСИ ═══ -->
+<div class="rb">
+<h3>🚕 6. Вкладка «Такси и расходы»</h3>
+<p style="margin-bottom:10px">Бюджет на такси: <b>4 000₽ за период</b> (8 000₽ в месяц).</p>
+
+<p style="font-weight:700;margin:14px 0 6px">Как добавить поездку:</p>
+<ol style="margin-left:20px;line-height:2">
+ <li>Нажми «+ Поездка» в нужном периоде</li>
+ <li>Выбери <b>дату</b> из списка</li>
+ <li>Выбери <b>кто ехал</b> из списка сотрудников</li>
+ <li>Выбери <b>маршрут</b>:
+  <ul style="margin-left:16px;margin-top:4px">
+   <li><b>Т1 → Т2</b> — поехал на вторую точку</li>
+   <li><b>Т2 → Т1</b> — вернулся на первую точку</li>
+   <li><b>Т2 → Конец (+200₽)</b> — смена закончилась на второй точке, едет домой. Автоматически добавляет <b>200₽ доплату</b> в зарплату</li>
+  </ul>
+ </li>
+ <li>Введи <b>сумму</b> такси</li>
+</ol>
+
+<p style="font-weight:700;margin:14px 0 6px">Прочие расходы:</p>
+<p style="margin-bottom:10px">Канцелярия, хозтовары и т.п. — добавляй через «+ Расход». Укажи дату, описание, сумму и согласовано ли с руководителем. <b>Прочие расходы вычитаются из бюджета на такси</b> — остаток бюджета = бюджет − такси − расходы.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">🛒 Закупки для точки:</p>
+<p>Отдельный раздел для фиксации закупок расходников и товаров для арены (батончики, вода, энергетики, хозтовары и т.п.). Нажми «+ Закупка», выбери категорию, укажи сумму и комментарий. Закупки <b>не привязаны к бюджету на такси</b> — это только учёт. Данные отображаются в итоговых диаграммах на вкладке «Графики» с разбивкой по категориям.</p>
+</div>
+
+<!-- ═══ ОТЧЁТЫ ═══ -->
+<div class="rb">
+<h3>📝 7. Вкладка «Отчёты» — ежедневная сводка</h3>
+<p style="margin-bottom:10px"><b>Заполняется каждый вечер</b>, занимает 3–5 минут.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">Что заполнять по каждому дню:</p>
+<ul style="margin-left:20px;line-height:2">
+ <li><b>Смена</b> — <i>подтягивается автоматически</i> из графика (Т1 + Т2)</li>
+ <li><b>Т1 сеан.</b> — сколько сеансов провели на Точке 1</li>
+ <li><b>Т2 сеан.</b> — сколько сеансов провели на Точке 2</li>
+ <li><b>Выр.Т1</b> — <i>подтягивается автоматически</i> из кассы Т1</li>
+ <li><b>Выр.Т2</b> — <i>подтягивается автоматически</i> из кассы Т2</li>
+ <li><b>Доп.₽</b> — дополнительная сумма (число) + краткий комментарий (за что)</li>
+ <li><b>Касса ✓</b> — галочка, если касса сверена</li>
+ <li><b>Полы ✓</b> — галочка, если полы помыты</li>
+ <li><b>Пылесос ✓</b> — галочка, если пылесос выполнен</li>
+ <li><b>Видео ✓</b> — галочка, если видео для клиентов снято</li>
+ <li><b>Замечания</b> — любые заметки (опоздания, проблемы, хорошая работа)</li>
+ <li><b>Оценка</b> — общая оценка дня: Отлично / Норм / Средне / Проблемы</li>
+</ul>
+
+<p style="font-weight:700;margin:14px 0 6px">📥 Скачать отчёт дня:</p>
+<p>Внизу вкладки выбери день и нажми «Скачать отчёт». Скачается красивый HTML-файл со всеми данными: смена, касса, KPI, чеклисты. <b>Этот файл отправляешь руководителю</b> в чат.</p>
+</div>
+
+<!-- ═══ НЕДЕЛЯ ═══ -->
+<div class="rb">
+<h3>📊 8. Вкладка «Неделя» — еженедельный отчёт</h3>
+<p style="margin-bottom:10px"><b>Заполняется раз в неделю</b> (4 отчёта за месяц). Это главный инструмент руководителя.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">Что заполнять:</p>
+<ul style="margin-left:20px;line-height:2">
+ <li><b>Выручка Т1 и Т2</b> — <i>подтягивается автоматически</i> из кассы, можно поправить вручную</li>
+ <li><b>Средний KPI</b> — <i>подтягивается автоматически</i> из оценок KPI за неделю, можно поправить вручную</li>
+ <li><b>По каждому сотруднику</b> — замечания за неделю</li>
+ <li><b>⚠️ Проблемы</b> — что пошло не так на этой неделе</li>
+ <li><b>✅ Решено</b> — какие проблемы удалось решить самостоятельно</li>
+ <li><b>🔴 Нужно ваше решение</b> — вопросы, которые ты не можешь решить сам (требуется решение руководителя)</li>
+</ul>
+
+<p style="font-weight:700;margin:14px 0 6px">📥 Скачать недельный отчёт:</p>
+<p>Внизу каждой недели кнопка «Скачать неделю N» — скачивается HTML-файл с выручкой, KPI, проблемами.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">💬 Ответ руководителя:</p>
+<p>Руководитель пишет ответ в поле «Ответ руководителя» — это двусторонний канал связи.</p>
+</div>
+
+<!-- ═══ ГРАФИКИ ═══ -->
+<div class="rb">
+<h3>📈 9. Вкладка «Графики» — аналитика</h3>
+<p style="margin-bottom:10px">Графики строятся автоматически из данных Кассы и KPI. Нажми «🔄 Пересчитать» для обновления.</p>
+<ul style="margin-left:20px;line-height:2">
+ <li><b>Выручка по дням — Т1</b> — столбчатая диаграмма за весь месяц, с разделением на периоды</li>
+ <li><b>Выручка по дням — Т2</b> — отдельная столбчатая диаграмма по Точке 2</li>
+ <li><b>Нал / Переводы</b> — круговая диаграмма соотношения (общая)</li>
+ <li><b>Период 1 vs 2</b> — сравнение выручки двух периодов</li>
+ <li><b>Т1 vs Т2</b> — сравнение выручки двух точек</li>
+ <li><b>Средний KPI</b> — горизонтальные полоски по сотрудникам</li>
+ <li><b>🛒 Закупки по категориям</b> — горизонтальная диаграмма расходов на закупки (появляется, если есть данные)</li>
+</ul>
+</div>
+
+<!-- ═══ СЕЙФ ═══ -->
+<div class="rb">
+<h3>🔐 10. Вкладка «Сейф» — конверты и инкассация</h3>
+<p style="margin-bottom:10px"><b>Здесь фиксируется движение наличных через сейф.</b> После каждой смены сотрудник кладёт наличку в конверт и помещает в сейф. Старший админ записывает это здесь.</p>
+
+<p style="font-weight:700;margin:14px 0 6px">📨 Конверты после смен:</p>
+<ol style="margin-left:20px;line-height:2">
+ <li>Нажми <b>«+ Добавить конверт»</b></li>
+ <li>Выбери <b>дату</b> смены, <b>точку</b> (Т1 или Т2), <b>кто положил</b> конверт</li>
+ <li>Укажи <b>сумму</b> в конверте</li>
+ <li>Поставь галочку <b>«Положен ✓»</b>, если конверт действительно в сейфе</li>
+ <li>Галочка <b>«📷»</b> — поставь, если фото конверта/кассы отправлено в группу (Telegram/облако). Само фото хранится отдельно, здесь только отметка</li>
+ <li>Если есть примечание (нехватка, расхождение) — запиши в комментарий</li>
+</ol>
+
+<p style="font-weight:700;margin:14px 0 6px">💼 Инкассация:</p>
+<ol style="margin-left:20px;line-height:2">
+ <li>Нажми <b>«+ Инкассация»</b></li>
+ <li>Укажи <b>дату</b>, <b>кто провёл</b> инкассацию</li>
+ <li><b>Конвертов</b> — сколько конвертов было в сейфе</li>
+ <li><b>Ожидаемая ₽</b> — суммарная сумма по записям конвертов</li>
+ <li><b>Факт ₽</b> — сколько по факту денег в конвертах</li>
+ <li>Галочка <b>«Сверено ✓»</b> — если ожидаемая = факт</li>
+ <li>Галочка <b>«Сейф очищен ✓»</b> — если все конверты забраны</li>
+ <li>Галочка <b>«📷»</b> — если фото инкассации отправлено</li>
+ <li>Комментарий — если есть расхождения или замечания</li>
+</ol>
+
+<p style="font-weight:700;margin:14px 0 6px">Что происходит автоматически:</p>
+<ul style="margin-left:20px;line-height:2">
+ <li>Карточки внизу показывают: <b>текущую сумму в сейфе</b> (конверты минус инкассации), раздельно Т1/Т2, количество подтверждённых конвертов и инкассаций</li>
+ <li><b>Ожидаемая сумма</b> при инкассации рассчитывается автоматически — суммируются все конверты от предыдущей инкассации до даты текущей. Можно поправить вручную</li>
+ <li>После добавления инкассации сумма «В сейфе» уменьшается на сумму фактической инкассации</li>
+ <li>Данные сейфа попадают в <b>дневной отчёт</b> и <b>месячный отчёт</b> для руководителя</li>
+</ul>
+</div>
+
+<!-- ═══ ПОРЯДОК РАБОТЫ ═══ -->
+<div class="rb" style="border-left:5px solid #2563eb">
+<h3>🔄 11. Ежедневный порядок действий (чеклист)</h3>
+
+<p style="font-weight:800;color:#2563eb;margin:14px 0 8px;font-size:16px">📌 Утром (до открытия):</p>
+<ol style="margin-left:20px;line-height:2.2">
+ <li>Открой дашборд по ссылке и введи пароль</li>
+ <li>Проверь вкладку «📅 График» — кто сегодня на смене, всё ли верно</li>
+ <li>Если есть замена — измени сотрудника в графике и нажми «🔄 Пересчитать»</li>
+</ol>
+
+<p style="font-weight:800;color:#2563eb;margin:14px 0 8px;font-size:16px">📌 Вечером (после закрытия):</p>
+<ol style="margin-left:20px;line-height:2.2">
+ <li><b>KPI:</b> Перейди на «⭐ KPI», найди сегодняшние записи, проставь галочки за каждый пункт + полы и/или пылесос</li>
+ <li><b>Касса:</b> Перейди на «💰 Касса», заполни: касса старт, наличные, переводы. Поставь «Сверено»</li>
+ <li>Если была Т2 — заполни наличные и переводы в записи Т2</li>
+ <li><b>Сейф:</b> Перейди на «🔐 Сейф», добавь конверт за сегодня: точка, кто положил, сумма, поставь галочку «Положен»</li>
+ <li><b>Отчёт:</b> Перейди на «📝 Отчёты», заполни строку за сегодня</li>
+ <li><b>Скачай отчёт:</b> Внизу «Отчётов» выбери сегодняшний день → «📥 Скачать отчёт» → отправь руководителю</li>
+ <li>Нажми «🔄 Пересчитать» — всё обновится</li>
+</ol>
+
+<p style="font-weight:800;color:#2563eb;margin:14px 0 8px;font-size:16px">📌 Раз в неделю (воскресенье):</p>
+<ol style="margin-left:20px;line-height:2.2">
+ <li>Перейди на «📊 Неделя»</li>
+ <li>Заполни отчёт за прошедшую неделю</li>
+ <li>Укажи проблемы и что требует решения руководителя</li>
+</ol>
+
+<p style="font-weight:800;color:#2563eb;margin:14px 0 8px;font-size:16px">📌 14-го и 28-го (расчётные дни):</p>
+<ol style="margin-left:20px;line-height:2.2">
+ <li>Убедись, что <b>все</b> смены заполнены в графике</li>
+ <li>Убедись, что <b>все</b> KPI оценки проставлены</li>
+ <li>Нажми «🔄 Пересчитать»</li>
+ <li>Перейди на «💳 Зарплата» — проверь расчёты</li>
+ <li>Скачай расчётные листы для каждого сотрудника (кнопки внизу)</li>
+ <li>Отправь расчётные листы руководителю на утверждение</li>
+</ol>
+</div>
+
+<!-- ═══ ТАКСИ ПОЕЗДКИ ═══ -->
+<div class="rb" style="border-left:5px solid #d97706">
+<h3>🚕 11. Правила работы с такси</h3>
+<ul style="margin-left:20px;line-height:2.2">
+ <li>Бюджет на такси: <b>4 000₽ за период</b> (01–15 и 16–конец месяца)</li>
+ <li>Каждую поездку записывай <b>сразу</b> — не откладывай</li>
+ <li>Маршрут «Т2 → Конец» автоматически добавляет <b>+200₽</b> к зарплате сотрудника</li>
+ <li>Если бюджет заканчивается (остаток подсвечивается красным) — согласуй с руководителем</li>
+ <li>Прочие расходы (канцелярия и т.п.) записывай отдельно</li>
+</ul>
+</div>
+
+<!-- ═══ БЭКАП И МЕСЯЦ ═══ -->
+<div class="rb" style="border-left:5px solid #7c3aed">
+<h3>💾 12. Резервные копии, отчёт за месяц, переключение месяца</h3>
+
+<p style="font-weight:700;margin:14px 0 6px">Кнопки в шапке:</p>
+<ul style="margin-left:20px;line-height:2.2">
+ <li><b>💾 Копия</b> — скачивает бэкап всех данных текущего месяца (файл .json). <b>Делай это каждый день после заполнения!</b></li>
+ <li><b>📂</b> — загружает ранее сохранённый бэкап. При загрузке текущие данные заменяются данными из файла, страница перезагружается.</li>
+ <li><b>📥 Отчёт</b> — скачивает полный отчёт за месяц (HTML) + автоматически скачивает бэкап. Отчёт отправь руководителю.</li>
+ <li><b>➡️ След.</b> — переключает на следующий месяц. Доступна <b>только после</b> скачивания отчёта за текущий месяц.</li>
+</ul>
+
+<p style="font-weight:700;margin:14px 0 6px">Порядок закрытия месяца:</p>
+<ol style="margin-left:20px;line-height:2.2">
+ <li>Убедись, что все данные заполнены и пересчитаны</li>
+ <li>Нажми <b>«📥 Отчёт»</b> — скачается отчёт + бэкап</li>
+ <li>Отправь отчёт руководителю</li>
+ <li>Нажми <b>«➡️ След.»</b> — данные очистятся, календарь переключится на новый месяц</li>
+ <li>Если что-то пошло не так — загрузи бэкап через <b>«📂»</b></li>
+</ol>
+
+<p style="font-weight:700;color:#dc2626;margin:14px 0 6px">⚠️ Важно:</p>
+<ul style="margin-left:20px;line-height:2">
+ <li>Бэкап привязан к конкретному месяцу — при загрузке восстанавливается тот месяц, за который был сделан бэкап</li>
+ <li>Данные хранятся в облаке — можно работать с любого устройства, главное ввести пароль</li>
+</ul>
+</div>
+
+<!-- ═══ ЧАСТЫЕ ОШИБКИ ═══ -->
+<div class="rb" style="border-left:5px solid #dc2626">
+<h3>⚠️ 13. Частые ошибки — НЕ ДЕЛАЙ ТАК</h3>
+<ul style="margin-left:20px;line-height:2.2">
+ <li>❌ <b>Не забывай нажимать «Пересчитать»</b> — без этого зарплата и сводки не обновятся</li>
+ <li>❌ <b>Не удаляй записи KPI</b>, которые создались автоматически — они нужны для расчёта зарплаты</li>
+ <li>❌ <b>Не меняй график задним числом</b> без пересчёта — иначе KPI записи не совпадут</li>
+ <li>❌ <b>Не работай без интернета</b> — данные сохраняются в облако, без сети сохранение будет только локальным</li>
+ <li>❌ <b>Не забывай ставить галочку «Сверено»</b> в кассе — руководитель это видит в отчёте</li>
+ <li>❌ <b>Не оставляй KPI пустым</b> — если не проставил галочки, система считает 0/5 и начислит штраф</li>
+ <li>❌ <b>Не забывай делать бэкап</b> (кнопка «💾 Копия») — если данные потеряются, без бэкапа их не вернуть</li>
+ <li>❌ <b>Не переключай месяц без отчёта</b> — все данные удалятся безвозвратно</li>
+</ul>
+</div>
+
+<!-- ═══ FAQ ═══ -->
+<div class="rb">
+<h3>❓ 14. Частые вопросы</h3>
+
+<p style="font-weight:700;margin:14px 0 4px">Как добавить сотрудника на подмену, которого нет в списке?</p>
+<p style="margin-bottom:12px;color:#475569">Нельзя — список сотрудников фиксированный. Если нужен новый сотрудник, сообщи руководителю — он обновит файл.</p>
+
+<p style="font-weight:700;margin:14px 0 4px">Что если я ошибся в оценке KPI?</p>
+<p style="margin-bottom:12px;color:#475569">Просто убери или поставь нужную галочку. Всё пересчитается автоматически.</p>
+
+<p style="font-weight:700;margin:14px 0 4px">Можно ли исправить зарплату вручную?</p>
+<p style="margin-bottom:12px;color:#475569">Да. Любое поле в зарплате можно отредактировать. Но при нажатии «Пересчитать» оно будет перезаписано автоматическими значениями. Поэтому ручные корректировки вноси <b>после</b> последнего пересчёта, или используй поле «Доп.» — оно не перезаписывается.</p>
+
+<p style="font-weight:700;margin:14px 0 4px">Куда сохраняются скачанные отчёты?</p>
+<p style="margin-bottom:12px;color:#475569">В папку «Загрузки» (Downloads) на твоём устройстве. Оттуда можно отправить в чат руководителю.</p>
+
+<p style="font-weight:700;margin:14px 0 4px">Данные пропали! Что делать?</p>
+<p style="margin-bottom:12px;color:#475569">Данные хранятся в облаке — они не пропадут при очистке браузера. Просто открой ссылку заново и введи пароль. Если по какой-то причине облако недоступно — используй бэкап: нажми «📂» и загрузи последний файл бэкапа (кнопка «💾 Копия» создаёт такие файлы). <b>Делай копию минимум раз в неделю на всякий случай!</b></p>
+
+<p style="font-weight:700;margin:14px 0 4px">На каком устройстве работать?</p>
+<p style="margin-bottom:12px;color:#475569">Только на <b>ПК или ноутбуке</b>. Открывай ссылку в Chrome или Edge. Данные хранятся в облаке — можно работать с любого компьютера, если ввести пароль.</p>
+</div>
+
+<!-- ═══ НАСТРОЙКА ОБЛАКА ═══ -->
+<div class="rb" style="border-left:5px solid #f59e0b;background:${CLOUD_ENABLED?'#f0fdf4':'#fef9c3'}">
+<h3>☁️ 15. Настройка облачного бэкапа ${CLOUD_ENABLED?'<span style="color:#16a34a">✓ Подключено</span>':'<span style="color:#dc2626">⚠ НЕ НАСТРОЕНО</span>'}</h3>
+
+${CLOUD_ENABLED?'<p style="margin-bottom:10px;color:#16a34a;font-weight:700">Облачный бэкап работает. Данные автоматически сохраняются в облако при каждом изменении.</p>':'<p style="margin-bottom:10px;color:#dc2626;font-weight:700">Сейчас данные сохраняются ТОЛЬКО в localStorage этого браузера. При очистке кеша или смене устройства данные пропадут! Настройте облачный бэкап по инструкции ниже.</p>'}
+
+<p style="font-weight:700;margin:14px 0 6px">Как подключить облачное хранение (бесплатно, 5 минут):</p>
+<ol style="margin-left:20px;line-height:2.4">
+ <li>Откройте <b><a href="https://jsonbin.io" target="_blank" style="color:#2563eb">jsonbin.io</a></b> в браузере</li>
+ <li>Нажмите <b>Sign Up</b> → зарегистрируйтесь (подойдёт любой email)</li>
+ <li>После входа перейдите в <b>API Keys</b> → скопируйте <b>X-Master-Key</b> (начинается с <code>$2a...</code>)</li>
+ <li>Создайте новый бин: нажмите <b>+ Create a Bin</b> → в поле введите <code>{}</code> → нажмите <b>Create</b></li>
+ <li>Скопируйте <b>Bin ID</b> из адресной строки (24 символа после <code>/b/</code>)</li>
+ <li>Откройте HTML-файл дашборда в текстовом редакторе (Notepad++ / VS Code)</li>
+ <li>Найдите строки в самом начале <code>&lt;script&gt;</code>:<br>
+  <code style="display:block;background:#1e293b;color:#e2e8f0;padding:10px;border-radius:6px;margin:6px 0;font-size:13px">const CLOUD_API_KEY = '';  // ← вставьте сюда ваш X-Master-Key<br>const CLOUD_BIN_ID  = '';  // ← вставьте сюда ваш Bin ID</code>
+ </li>
+ <li>Вставьте скопированные значения между кавычками, сохраните файл</li>
+ <li>Обновите страницу — индикатор «☁ облако» подтвердит подключение</li>
+</ol>
+
+<p style="font-weight:700;margin:14px 0 6px">Пример заполнения:</p>
+<code style="display:block;background:#1e293b;color:#e2e8f0;padding:10px;border-radius:6px;font-size:13px">const CLOUD_API_KEY = '$2a$10$xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';<br>const CLOUD_BIN_ID  = '65f1234567890abcdef12345';</code>
+
+<p style="margin-top:12px;color:#64748b;font-size:13px"><b>Бесплатный лимит jsonbin.io:</b> 10 000 запросов/мес — более чем достаточно для ежедневной работы.</p>
+</div>
+
+<!-- ═══ КОНТАКТ ═══ -->
+<div class="rb" style="background:#f0f9ff;border-left:5px solid #2563eb">
+<h3>📞 16. Если что-то не работает</h3>
+<p style="line-height:2">
+ 1. Попробуй нажать «🔄 Пересчитать»<br>
+ 2. Обнови страницу (F5)<br>
+ 3. Если проблема не решилась — напиши руководителю с описанием проблемы и скриншотом
+</p>
+</div>
+
+<div style="text-align:center;padding:30px;color:#94a3b8;font-size:13px">
+ YES VR — Система управления ареной • ${mLabel()}<br>
+ Версия 4.1
+</div>`;
+}
+
+// ════════════════════════════════════════════════════
+// BACKUP, MONTH REPORT, MONTH SWITCH
+// ════════════════════════════════════════════════════
+let monthReportDL=false;
+
+function exportBackup(){
+ doSave();
+ // Небольшая задержка чтобы doSave успел записать в localStorage
+ setTimeout(function(){
+  var raw=localStorage.getItem(SK);
+  if(!raw){alert('Нет данных для сохранения');return;}
+  var backup=JSON.stringify({v:1,month:M,year:Y,key:SK,data:JSON.parse(raw),ts:new Date().toISOString()},null,2);
+  var blob=new Blob([backup],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;
+  a.download='backup_'+MN[M]+'_'+Y+'_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+ },300);
+}
+
+function importBackup(inp){
+ var file=inp.files[0];if(!file)return;
+ var reader=new FileReader();
+ reader.onload=function(ev){
+  try{
+   var obj=JSON.parse(ev.target.result);
+   var dataToStore;
+   if(obj.v&&obj.data&&obj.key){
+    if(obj.month!==undefined&&obj.year){Y=obj.year;M=obj.month;DAYS=new Date(Y,M+1,0).getDate();}
+    SK='yesvr_v4_'+Y+'_'+mm();
+    dataToStore=obj.data;
+   }else{
+    dataToStore=obj;
+   }
+   localStorage.setItem(SK,JSON.stringify(dataToStore));
+   localStorage.setItem('yesvr_curM',JSON.stringify({Y:Y,M:M}));
+   // Синхронизируем в облако
+   if(CLOUD_ENABLED){
+    var cloudData={};cloudData[SK]=dataToStore;cloudData['_month']={Y:Y,M:M};
+    fetch(CLOUD_URL,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':CLOUD_API_KEY},body:JSON.stringify(cloudData)}).catch(function(){});
+   }
+   alert('Данные восстановлены! Страница перезагрузится.');
+   location.reload();
+  }catch(err){alert('Ошибка: неверный формат файла\n'+err.message);}
+ };
+ reader.readAsText(file);
+ inp.value='';
+}
+
+function dlMonthReport(){
+ recalcAll();
+ var ml=mLabel(),m2=mm();
+ var shR='';
+ E.forEach(function(e){
+  var s1=shiftData[e.id]?.p1,s2=shiftData[e.id]?.p2;
+  var n1=s1?s1.shifts.length:0,n2=s2?s2.shifts.length:0,h1=s1?s1.hrs:0,h2=s2?s2.hrs:0;
+  if(!n1&&!n2&&!e.fix)return;
+  shR+='<tr><td>'+e.n+'</td><td>'+e.r+'</td><td class="c">'+n1+'</td><td class="c">'+n2+'</td><td class="c b">'+(n1+n2)+'</td><td class="c">'+(h1+h2)+'ч</td></tr>';
+ });
+ var cR='',cN=0,cT=0;
+ for(var dd=1;dd<=DAYS;dd++){
+  var cn=N(document.getElementById('cn_'+dd)),ct=N(document.getElementById('ct_'+dd));
+  cN+=cn;cT+=ct;
+  cR+='<tr><td>'+String(dd).padStart(2,'0')+'.'+m2+'</td><td class="r">'+F(cn)+'₽</td><td class="r">'+F(ct)+'₽</td><td class="r b">'+F(cn+ct)+'₽</td></tr>';
+ }
+ var t2n=0,t2t=0,t2PerDay={};
+ document.querySelectorAll('#t2Tb tr').forEach(function(tr){
+  var tid=parseInt(tr.id.replace('t2_',''));
+  var _cn=N(document.getElementById('t2cn_'+tid));
+  var _ct=N(document.getElementById('t2ct_'+tid));
+  var _dd=parseInt(document.getElementById('t2d_'+tid)?.value)||0;
+  t2n+=_cn;t2t+=_ct;
+  if(_dd){if(!t2PerDay[_dd])t2PerDay[_dd]={n:0,t:0};t2PerDay[_dd].n+=_cn;t2PerDay[_dd].t+=_ct;}
+ });
+ var t2DayR='';
+ for(var _d=1;_d<=DAYS;_d++){var _td=t2PerDay[_d];if(_td&&(_td.n||_td.t))t2DayR+='<tr><td>'+String(_d).padStart(2,'0')+'.'+m2+'</td><td class="r">'+F(_td.n)+'₽</td><td class="r">'+F(_td.t)+'₽</td><td class="r b">'+F(_td.n+_td.t)+'₽</td></tr>';}
+ var totalRev=cN+cT+t2n+t2t;
+ var kR='';
+ ENF.forEach(function(e){
+  var k=kpiData[e.id];if(!k)return;
+  var sh=k.p1.sh+k.p2.sh;if(!sh)return;
+  var avg=((k.p1.tot+k.p2.tot)/sh).toFixed(1);
+  kR+='<tr><td>'+e.n+'</td><td class="c">'+sh+'</td><td class="c b">'+avg+'/5</td><td class="c">'+(k.p1.f5+k.p2.f5)+'</td><td class="c" style="color:#dc2626">'+(k.p1.lo+k.p2.lo)+'</td></tr>';
+ });
+ var sR='',totalFot=0;
+ ['p1','p2'].forEach(function(pk){
+  var pl=pk==='p1'?'Период 1':'Период 2';
+  sR+='<tr><td>'+pl+'</td><td>Раджаб</td><td>Ст.Админ</td><td class="r b">25 000₽</td></tr>';
+  totalFot+=25000;
+  ENF.forEach(function(e){
+   var el=document.getElementById('sl_'+pk+'_'+e.id+'_tot');
+   var txt=el?el.textContent:'0₽';
+   var val=parseInt(String(txt).replace(/\D/g,''))||0;
+   totalFot+=val;
+   sR+='<tr><td>'+pl+'</td><td>'+e.n+'</td><td>'+e.r+'</td><td class="r b">'+txt+'</td></tr>';
+  });
+ });
+ var txTot=0,exTot=0,purTot=0;
+ for(var pp=1;pp<=2;pp++) document.querySelectorAll('#txTb'+pp+' .txA').forEach(function(el){txTot+=N(el);});
+ document.querySelectorAll('.exA').forEach(function(el){exTot+=N(el);});
+ document.querySelectorAll('.purA').forEach(function(el){purTot+=N(el);});
+ var dR='';
+ for(var di=1;di<=DAYS;di++){
+  var dsh=document.getElementById('dls_'+di)?.textContent||'—';
+  var ds1=document.getElementById('dl'+di+'s1')?.value||'0';
+  var ds2=document.getElementById('dl'+di+'s2')?.value||'0';
+  var ds=ds1+(parseInt(ds2)?'/'+ds2:'');
+  var drv=document.getElementById('dlrv_'+di)?.textContent||'—';
+  var drv2=document.getElementById('dlrv2_'+di)?.textContent||'—';
+  var dca=document.getElementById('dl'+di+'ca')?.checked;
+  var dcl=document.getElementById('dl'+di+'cl')?.checked;
+  var dvc=document.getElementById('dl'+di+'vc')?.checked;
+  var dvi=document.getElementById('dl'+di+'vi')?.checked;
+  var drt=document.getElementById('dl'+di+'rt')?.value;
+  var drm={'5':'Отл','4':'Хор','3':'Сред','2':'Пробл'};
+  var _t2vd=t2PerDay[di]?(t2PerDay[di].n+t2PerDay[di].t):0;
+  dR+='<tr><td>'+String(di).padStart(2,'0')+'.'+m2+'</td><td>'+dsh+'</td><td class="c">'+ds+'</td><td class="r">'+drv+'</td><td class="r">'+(_t2vd?F(_t2vd)+'₽':'—')+'</td><td class="c">'+(dca?'✓':'✗')+'</td><td class="c">'+(dcl?'✓':'✗')+'</td><td class="c">'+(dvc?'✓':'✗')+'</td><td class="c">'+(dvi?'✓':'✗')+'</td><td>'+(drm[drt]||'—')+'</td></tr>';
+ }
+ // Safe data for month report
+ var safeMonthHtml='';
+ if(safeEnvRows.length||safeIncRows.length){
+  safeMonthHtml='<h2>🔐 Сейф</h2>';
+  if(safeEnvRows.length){
+   var sfRows='',sfTot=0;
+   safeEnvRows.forEach(function(id){
+    var sd=document.getElementById('sfEd_'+id)?.value||'';
+    var loc=document.getElementById('sfEl_'+id)?.value==='t2'?'Т2':'Т1';
+    var who=document.getElementById('sfEw_'+id)?.value;var whoN=ById(who)?.n||who||'—';
+    var amt=parseInt(document.getElementById('sfEa_'+id)?.value)||0;sfTot+=amt;
+    var done=document.getElementById('sfEk_'+id)?.checked;
+    var cmt=document.getElementById('sfEc_'+id)?.value||'';
+    var ph=document.getElementById('sfEp_'+id)?.checked;
+    sfRows+='<tr><td>'+String(parseInt(sd)||0).padStart(2,'0')+'.'+m2+'</td><td>'+loc+'</td><td>'+whoN+'</td><td class="r">'+F(amt)+'₽</td><td class="c">'+(done?'✓':'✗')+'</td><td class="c">'+(ph?'📷':'—')+'</td><td>'+cmt+'</td></tr>';
+   });
+   safeMonthHtml+='<table><thead><tr><th>Дата</th><th>Точка</th><th>Кто</th><th>Сумма</th><th>Полож.</th><th>📷</th><th>Коммент.</th></tr></thead><tbody>'+sfRows
+    +'<tr class="tot"><td colspan="3"><b>Итого</b></td><td class="r"><b>'+F(sfTot)+'₽</b></td><td colspan="3"></td></tr></tbody></table>';
+  }
+  if(safeIncRows.length){
+   var incRows='';
+   safeIncRows.forEach(function(id){
+    var sd=document.getElementById('sfId_'+id)?.value||'';
+    var who=document.getElementById('sfIw_'+id)?.value;var whoN=ById(who)?.n||who||'—';
+    var env=document.getElementById('sfIn_'+id)?.value||'0';
+    var exp=document.getElementById('sfIe_'+id)?.value||'0';
+    var act=document.getElementById('sfIa_'+id)?.value||'0';
+    var ver=document.getElementById('sfIv_'+id)?.checked;
+    var clr=document.getElementById('sfIc_'+id)?.checked;
+    var ph=document.getElementById('sfIph_'+id)?.checked;
+    var cmt=document.getElementById('sfIm_'+id)?.value||'';
+    incRows+='<tr><td>'+String(parseInt(sd)||0).padStart(2,'0')+'.'+m2+'</td><td>'+whoN+'</td><td class="c">'+env+'</td><td class="r">'+F(parseInt(exp)||0)+'₽</td><td class="r">'+F(parseInt(act)||0)+'₽</td><td class="c">'+(ver?'✓':'✗')+'</td><td class="c">'+(clr?'✓':'✗')+'</td><td class="c">'+(ph?'📷':'—')+'</td><td>'+cmt+'</td></tr>';
+   });
+   safeMonthHtml+='<p style="font-weight:700;margin:14px 0 6px">Инкассации:</p><table><thead><tr><th>Дата</th><th>Кто</th><th>Конв.</th><th>Ожид.</th><th>Факт</th><th>Свер.</th><th>Очищ.</th><th>📷</th><th>Коммент.</th></tr></thead><tbody>'+incRows+'</tbody></table>';
+  }
+ }
+ var html='<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Отчёт '+ml+' — YES VR</title>'
+  +'<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;max-width:900px;margin:0 auto;padding:40px 30px;color:#1e293b;font-size:14px;line-height:1.5}'
+  +'h1{font-size:26px;color:#0f172a;border-bottom:4px solid #2563eb;padding-bottom:12px;margin-bottom:8px}'
+  +'h2{font-size:18px;margin:30px 0 12px;color:#1e293b;padding:10px 16px;background:#f1f5f9;border-radius:8px;border-left:5px solid #2563eb}'
+  +'.meta{color:#64748b;margin-bottom:30px;font-size:14px}'
+  +'.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px}'
+  +'.cd{border-radius:10px;padding:14px;border-left:4px solid #e2e8f0}.cd .lb{font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:800;color:#64748b;margin-bottom:4px}.cd .vl{font-size:22px;font-weight:900}'
+  +'table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px}'
+  +'th{background:#f1f5f9;padding:7px 10px;text-align:left;border:1px solid #e2e8f0;font-weight:800;font-size:11px;text-transform:uppercase;color:#475569}'
+  +'td{padding:7px 10px;border:1px solid #e2e8f0}tr:nth-child(even) td{background:#f8fafc}'
+  +'.tot td{font-weight:900;background:#dbeafe!important;border-top:3px solid #93c5fd}'
+  +'.c{text-align:center}.r{text-align:right}.b{font-weight:700}'
+  +'.footer{margin-top:50px;padding-top:18px;border-top:2px solid #e2e8f0;color:#94a3b8;font-size:12px;display:flex;justify-content:space-between}'
+  +'@media print{body{padding:15px;font-size:12px}}</style></head><body>'
+  +'<h1>📊 Ежемесячный отчёт — YES VR</h1>'
+  +'<div class="meta">'+ml+' | Сформирован: '+new Date().toLocaleDateString('ru-RU')+' '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</div>'
+  +'<div class="cards">'
+  +'<div class="cd" style="border-color:#2563eb"><div class="lb">Выручка (всего)</div><div class="vl" style="color:#2563eb">'+F(totalRev)+'₽</div></div>'
+  +'<div class="cd" style="border-color:#16a34a"><div class="lb">Наличные</div><div class="vl" style="color:#16a34a">'+F(cN+t2n)+'₽</div></div>'
+  +'<div class="cd" style="border-color:#7c3aed"><div class="lb">Переводы</div><div class="vl" style="color:#7c3aed">'+F(cT+t2t)+'₽</div></div>'
+  +'<div class="cd" style="border-color:#d97706"><div class="lb">Точка 2</div><div class="vl" style="color:#d97706">'+F(t2n+t2t)+'₽</div></div>'
+  +'<div class="cd" style="border-color:#dc2626"><div class="lb">ФОТ</div><div class="vl" style="color:#dc2626">'+F(totalFot)+'₽</div></div>'
+  +'<div class="cd" style="border-color:#475569"><div class="lb">Такси + Расходы</div><div class="vl" style="color:#475569">'+F(txTot+exTot)+'₽</div></div>'
+  +'<div class="cd" style="border-color:#7c3aed"><div class="lb">🛒 Закупки</div><div class="vl" style="color:#7c3aed">'+F(purTot)+'₽</div></div>'
+  +'</div>'
+  +'<h2>👥 Смены</h2><table><thead><tr><th>Сотрудник</th><th>Роль</th><th>П1</th><th>П2</th><th>Всего</th><th>Часы</th></tr></thead><tbody>'+shR+'</tbody></table>'
+  +'<h2>⭐ KPI — сводка</h2><table><thead><tr><th>Сотрудник</th><th>Оценок</th><th>Средний</th><th>5/5</th><th>≤2/5</th></tr></thead><tbody>'+(kR||'<tr><td colspan="5" style="color:#94a3b8">Нет данных</td></tr>')+'</tbody></table>'
+  +'<h2>💰 Выручка Т1 по дням</h2><table><thead><tr><th>Дата</th><th>Наличные</th><th>Переводы</th><th>Выручка</th></tr></thead><tbody>'+cR
+  +'<tr class="tot"><td><b>ИТОГО Т1</b></td><td class="r"><b>'+F(cN)+'₽</b></td><td class="r"><b>'+F(cT)+'₽</b></td><td class="r"><b>'+F(cN+cT)+'₽</b></td></tr></tbody></table>'
+  +(t2DayR?'<h2>💰 Выручка Т2 по дням</h2><table><thead><tr><th>Дата</th><th>Наличные</th><th>Переводы</th><th>Выручка</th></tr></thead><tbody>'+t2DayR+'<tr class="tot"><td><b>ИТОГО Т2</b></td><td class="r"><b>'+F(t2n)+'₽</b></td><td class="r"><b>'+F(t2t)+'₽</b></td><td class="r"><b>'+F(t2n+t2t)+'₽</b></td></tr></tbody></table>':'')
+  +'<h2>💳 Зарплаты</h2><table><thead><tr><th>Период</th><th>Сотрудник</th><th>Роль</th><th>Итого</th></tr></thead><tbody>'+sR
+  +'<tr class="tot"><td colspan="3"><b>ИТОГО ФОТ</b></td><td class="r" style="font-size:16px"><b>'+F(totalFot)+'₽</b></td></tr></tbody></table>'
+  +'<h2>📝 Дневные отчёты</h2><table><thead><tr><th>Дата</th><th>Смена</th><th>Сеан.</th><th>Выр.Т1</th><th>Выр.Т2</th><th>Кас.</th><th>Полы</th><th>Пылес.</th><th>Вид.</th><th>Оценка</th></tr></thead><tbody>'+dR+'</tbody></table>'
+  +safeMonthHtml
+  +'<div class="footer"><span>YES VR — Управление ареной</span><span>'+ml+' — Полный отчёт</span></div></body></html>';
+ dlFile('Отчёт_'+MN[M]+'_'+Y+'.html',html);
+ setTimeout(function(){exportBackup();},600);
+ monthReportDL=true;
+ var btn=document.getElementById('nxBtn');
+ if(btn){btn.disabled=false;btn.style.opacity='1';btn.style.background='#2563eb';}
+}
+
+function switchMonth(){
+ if(!monthReportDL){alert('Сначала скачайте отчёт за месяц (кнопка «📥 Отчёт»)');return;}
+ if(!confirm('Переключить на следующий месяц?\n\nВсе текущие данные будут очищены.\nУбедитесь, что скачали отчёт и бэкап.'))return;
+ M++;if(M>11){M=0;Y++;}
+ DAYS=new Date(Y,M+1,0).getDate();
+ SK='yesvr_v4_'+Y+'_'+mm();
+ localStorage.setItem('yesvr_curM',JSON.stringify({Y:Y,M:M}));
+ // Облако: сохраняем новый пустой месяц
+ if(CLOUD_ENABLED){
+  var cloudData={};cloudData[SK]={};cloudData['_month']={Y:Y,M:M};
+  fetch(CLOUD_URL,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':CLOUD_API_KEY},body:JSON.stringify(cloudData)}).catch(function(){});
+ }
+ kpiRows=[];kpiId=0;t2Ids=new Set();t2Cnt=0;txCnt=0;exCnt=0;purCnt=0;t2SchRows=[];t2SchId=0;
+ shiftData={};kpiData={};t2EndRides={};
+ monthReportDL=false;
+ document.getElementById('mPill').textContent=mLabel();
+ var btn=document.getElementById('nxBtn');
+ if(btn){btn.disabled=true;btn.style.opacity='.5';btn.style.background='#64748b';}
+ renderSchedule();renderKPI();renderCash();renderSalary();renderTaxi();renderDaily();renderWeekly();renderAnalytics();renderSafe();renderInstructions();
+ recalcAll();
+ alert('Переключено на '+mLabel()+' ('+DAYS+' дней). Данные очищены.');
+}
+
+// ════════════════════════════════════════════════════
+// DOWNLOAD REPORTS
+// ════════════════════════════════════════════════════
+function dlFile(name,html){
+ const b=new Blob([html],{type:'text/html;charset=utf-8'});
+ const u=URL.createObjectURL(b);
+ const a=document.createElement('a');a.href=u;a.download=name;
+ document.body.appendChild(a);a.click();document.body.removeChild(a);
+ URL.revokeObjectURL(u);
+}
+
+function dlSalReport(empId,pk){
+ recalcAll(); // ensure fresh data
+ const emp=ById(empId);if(!emp)return;
+ const sd=shiftData[empId]?.[pk];if(!sd||!sd.shifts.length){alert('Нет смен за этот период');return;}
+ const pLabel=pk==='p1'?'Период 1: 01–15 '+MNR[M]+' '+Y:'Период 2: 16–'+DAYS+' '+MNR[M]+' '+Y;
+ const pShort=pk==='p1'?'П1':'П2';
+
+ // Collect per-day KPI
+ const kLabels=['Пунктуальность','Подготовка','Касса','Закрытие','Гости'];
+ const dayKpi={};
+ kpiRows.forEach(id=>{
+  const dd=parseInt(document.getElementById(`kd_${id}`)?.value)||0;
+  const ee=document.getElementById(`ke_${id}`)?.value;
+  if(ee!==empId)return;
+  let sc=0;var missed=[];for(let i=1;i<=5;i++){if(document.getElementById(`k${i}_${id}`)?.checked)sc++;else missed.push(kLabels[i-1]);}
+  const cl=document.getElementById(`kc_${id}`)?.checked;
+  const vc=document.getElementById(`kv_${id}`)?.checked;
+  const cmt=document.getElementById(`km_${id}`)?.value||'';
+  dayKpi[dd]={sc,cl,vc,cmt,missed};
+ });
+
+ // Build day rows
+ let dayRows='',totBase=0,totHrs=0;
+ sd.shifts.forEach(sh=>{
+  const r=rate(sh.role,sh.hrs);totBase+=r;totHrs+=sh.hrs;
+  const kpi=dayKpi[sh.d];
+  const pos=sh.role==='adm'?'Админ':'Ассистент';
+  const isT2=sh.loc==='t2';
+  const loc=isT2?'Т2':'Т1';
+  const kpiBg=kpi?(kpi.sc>=5?'#dcfce7':kpi.sc>=4?'#fef9c3':'#fecaca'):'transparent';
+  dayRows+=`<tr>
+   <td style="font-weight:700">${String(sh.d).padStart(2,'0')}.${mm()}</td>
+   <td>${dw(sh.d)}</td>
+   <td>${loc} — ${pos}</td>
+   <td style="text-align:center">${sh.hrs}ч</td>
+   <td style="text-align:right;font-weight:700">${F(r)}₽</td>
+   <td style="text-align:center;background:${kpiBg};font-weight:700">${kpi?kpi.sc+'/5':'—'}</td>
+   <td style="text-align:center">${kpi&&kpi.cl?'✅':'—'}</td>
+   <td style="text-align:center">${kpi&&kpi.vc?'✅':'—'}</td>
+   <td style="color:#64748b;font-size:13px">${kpi&&kpi.cmt?kpi.cmt:''}</td></tr>`;
+ });
+
+ // Get salary values
+ const pre=`sl_${pk}_${empId}`;
+ const v=f=>{const el=document.getElementById(`${pre}_${f}`);return el?parseInt(String(el.value).replace(/\D/g,''))||0:0;};
+ const base=v('base'),lunch=v('lun'),clean=v('cln'),vac=v('vac'),kpi=v('kpi'),stab=v('stb'),pen=v('pen'),xpen=v('xpen'),t2d=v('t2d'),ext=v('ext'),adv=v('adv');
+ const extc=document.getElementById(`${pre}_extc`)?.value||'';
+ const xpenc=document.getElementById(`${pre}_xpenc`)?.value||'';
+ const total=document.getElementById(`${pre}_tot`)?.textContent||'0₽';
+ const payable=document.getElementById(`${pre}_pay`)?.textContent||'0₽';
+ const kd=kpiData[empId]?.[pk];
+ const avgKpi=kd&&kd.sh?(kd.tot/kd.sh).toFixed(1):'—';
+ // Build stability explanation
+ let stabNote='';
+ if(kd&&kd.lo3>0){
+  stabNote='<div style="background:#fef2f2;border-left:4px solid #dc2626;padding:12px 16px;border-radius:8px;margin:12px 0"><b style="color:#dc2626">⚠️ Бонус стабильности не начислен</b><br><span style="color:#64748b;font-size:13px">Причина: '+kd.lo3+' смен(а/ы) с оценкой ≤ 3/5</span><table style="margin-top:8px;font-size:13px"><thead><tr><th>Дата</th><th>KPI</th><th>Не выполнено</th></tr></thead><tbody>';
+  kd.loDays.forEach(function(ld){stabNote+='<tr><td style="font-weight:700">'+String(ld.day).padStart(2,'0')+'.'+mm()+'</td><td style="text-align:center;color:#dc2626;font-weight:700">'+ld.sc+'/5</td><td>'+ld.missed.join(', ')+'</td></tr>';});
+  stabNote+='</tbody></table></div>';
+ }
+
+ const html=`<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">
+<title>ЗП ${emp.n} — ${pShort} — ${mLabel()}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;max-width:820px;margin:0 auto;padding:40px 30px;color:#1e293b;font-size:15px;line-height:1.5}
+h1{font-size:24px;color:#0f172a;border-bottom:3px solid #EAB308;padding-bottom:12px;margin-bottom:8px}
+h2{font-size:18px;margin:28px 0 12px;color:#334155;padding-bottom:6px;border-bottom:2px solid #e2e8f0}
+.meta{color:#64748b;margin-bottom:24px;font-size:14px;line-height:1.8}
+.meta b{color:#1e293b}
+table{width:100%;border-collapse:collapse;margin-bottom:20px}
+th{background:#f1f5f9;padding:10px 14px;text-align:left;border:1px solid #e2e8f0;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#475569}
+td{padding:10px 14px;border:1px solid #e2e8f0}
+tr:nth-child(even) td{background:#f8fafc}
+.tot td{font-weight:900;background:#dbeafe!important;border-top:3px solid #93c5fd;font-size:15px}
+.sum td{padding:12px 18px;font-size:15px}
+.sum .lbl{color:#475569;width:55%}
+.sum .val{text-align:right;font-weight:800;font-size:16px}
+.sum .big{text-align:right;font-weight:900;font-size:22px;color:#2563eb}
+.sum .pen{color:#dc2626}
+.badge{display:inline-block;padding:4px 12px;border-radius:12px;font-size:12px;font-weight:800}
+.badge-g{background:#dcfce7;color:#166534}
+.badge-y{background:#fef9c3;color:#854d0e}
+.badge-r{background:#fecaca;color:#991b1b}
+.footer{margin-top:50px;padding-top:18px;border-top:2px solid #e2e8f0;color:#94a3b8;font-size:12px;display:flex;justify-content:space-between}
+@media print{body{padding:20px;font-size:13px}h1{font-size:20px}h2{font-size:16px}}
+</style></head><body>
+<h1>💳 Расчётный лист</h1>
+<div class="meta">
+ <b>Сотрудник:</b> ${emp.n} &ensp;|&ensp; <b>Роль:</b> ${emp.r}<br>
+ <b>Период:</b> ${pLabel}<br>
+ <b>Смен:</b> ${sd.shifts.length} &ensp;|&ensp; <b>Часов:</b> ${totHrs} &ensp;|&ensp; <b>Ср. KPI:</b> <span class="badge ${avgKpi>=4.5?'badge-g':avgKpi>=3.5?'badge-y':'badge-r'}">${avgKpi}</span>
+</div>
+
+<h2>📅 Детализация по дням</h2>
+<table>
+<thead><tr><th>Дата</th><th>День</th><th>Позиция</th><th>Часов</th><th>Оплата</th><th>KPI</th><th>Полы</th><th>Пылес.</th><th>Комментарий</th></tr></thead>
+<tbody>${dayRows}</tbody>
+<tr class="tot"><td colspan="3"><b>ИТОГО</b></td><td style="text-align:center"><b>${totHrs}ч</b></td><td style="text-align:right"><b>${F(totBase)}₽</b></td><td colspan="4"></td></tr>
+</table>
+
+<h2>💰 Сводка начислений</h2>
+<table class="sum">
+<tr><td class="lbl">Базовая оплата (${sd.shifts.length} смен)</td><td class="val">${F(base)}₽</td></tr>
+<tr><td class="lbl">Полы (${kd?kd.cl:0} × 200₽)</td><td class="val">${F(clean)}₽</td></tr>
+<tr><td class="lbl">Пылесос (${kd?kd.vac:0} × 100₽)</td><td class="val">${F(vac)}₽</td></tr>
+<tr><td class="lbl">KPI бонус (${kd?kd.f5:0} × 200₽ за 5/5)</td><td class="val">${F(kpi)}₽</td></tr>
+<tr><td class="lbl">Бонус стабильности ${stab?'<span class="badge badge-g">✓</span>':'<span class="badge badge-r">✗</span>'}</td><td class="val">${F(stab)}₽</td></tr>
+<tr><td class="lbl">Доплата Т2 (такси)</td><td class="val">${F(t2d)}₽</td></tr>
+<tr><td class="lbl">Дополнительно${extc?' ('+extc+')':''}</td><td class="val">${F(ext)}₽</td></tr>
+<tr><td class="lbl pen">Штраф KPI (${kd?kd.lo:0} смен ≤ 2/5)</td><td class="val pen">−${F(pen)}₽</td></tr>
+${xpen?`<tr><td class="lbl pen">Доп. штраф${xpenc?' ('+xpenc+')':''}</td><td class="val pen">−${F(xpen)}₽</td></tr>`:''}
+<tr style="border-top:4px solid #EAB308"><td class="lbl" style="font-weight:900;font-size:18px">ИТОГО НАЧИСЛЕНО</td><td class="big" style="color:#0f172a">${total}</td></tr>
+${lunch?`<tr><td class="lbl" style="color:#f59e0b">Обеды (${sd.shifts.length} × 100₽)</td><td class="val" style="color:#f59e0b">−${F(lunch)}₽</td></tr>`:''}
+${adv?`<tr><td class="lbl">Аванс выплачен</td><td class="val">${F(adv)}₽</td></tr>`:''}
+${(lunch||adv)?`<tr style="border-top:4px solid #16a34a"><td class="lbl" style="font-weight:900;font-size:18px;color:#16a34a">ОСТАТОК К ВЫПЛАТЕ</td><td class="big" style="color:#16a34a">${payable}</td></tr>`:''}
+</table>
+${stabNote}
+
+<div class="footer">
+ <span>Сформировано: ${new Date().toLocaleDateString('ru-RU')} ${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span>
+ <span>YES VR — Управление ареной</span>
+</div></body></html>`;
+
+ dlFile('ЗП_'+emp.n.replace(/[\s\.]/g,'_')+'_'+pShort+'_'+MNR[M]+Y+'.html', html);
+}
+
+function dlDayReport(day){
+ if(!day){alert('Выберите день');return;}
+ recalcAll(); // ensure fresh data
+ const d=parseInt(day);if(!d||d<1||d>DAYS)return;
+ const dateStr=String(d).padStart(2,'0')+'.'+mm()+'.'+Y;
+ const dayName=dw(d);
+
+ // Schedule
+ const gN=id=>{const e=ById(id);return e?e.n:'—';};
+ const adm=document.getElementById(`sa_${d}`)?.value;
+ const ast=document.getElementById(`ss_${d}`)?.value;
+ const hA=document.getElementById(`sha_${d}`)?.value||'—';
+ const hS=document.getElementById(`shs_${d}`)?.value||'—';
+ const extE=document.getElementById(`sx_${d}`)?.value;
+ const hX=document.getElementById(`shx_${d}`)?.value||'—';
+ const extRole=(document.getElementById(`srx_${d}`)?.value||'ast')==='adm'?'Админ':'Ассистент';
+ var t2Emps=[];
+ t2SchRows.forEach(function(tid){
+  var sd=parseInt(document.getElementById('t2sd_'+tid)?.value)||0;
+  if(sd!==d)return;
+  var e1v=document.getElementById('t2se1_'+tid)?.value;
+  var e2v=document.getElementById('t2se2_'+tid)?.value;
+  var th=document.getElementById('t2sh_'+tid)?.value||'—';
+  if(e1v)t2Emps.push({emp:e1v,hrs:th});
+  if(e2v)t2Emps.push({emp:e2v,hrs:th});
+ });
+
+ // Cash
+ const cs=document.getElementById(`cs_${d}`)?.value||'0';
+ const cn=document.getElementById(`cn_${d}`)?.value||'0';
+ const ct=document.getElementById(`ct_${d}`)?.value||'0';
+ const ce=document.getElementById(`ce_${d}`)?.textContent||'—';
+ const cv=document.getElementById(`cv_${d}`)?.textContent||'—';
+ const co=document.getElementById(`co_${d}`)?.checked;
+
+ // KPI
+ let kpiHtml='';
+ const kLabels=['Пунктуальность','Подготовка','Касса','Закрытие','Гости'];
+ kpiRows.forEach(id=>{
+  const kd=parseInt(document.getElementById(`kd_${id}`)?.value)||0;
+  if(kd!==d)return;
+  const emp=document.getElementById(`ke_${id}`)?.value;
+  let sc=0;for(let i=1;i<=5;i++)if(document.getElementById(`k${i}_${id}`)?.checked)sc++;
+  const cl=document.getElementById(`kc_${id}`)?.checked;
+  const vc=document.getElementById(`kv_${id}`)?.checked;
+  const cmt=document.getElementById(`km_${id}`)?.value||'';
+  let checks='';
+  for(let i=1;i<=5;i++){
+   const ok=document.getElementById(`k${i}_${id}`)?.checked;
+   checks+=`<span style="display:inline-block;margin:2px 6px 2px 0;padding:3px 8px;border-radius:6px;font-size:13px;background:${ok?'#dcfce7':'#fecaca'};color:${ok?'#166534':'#991b1b'};font-weight:700">${ok?'✓':'✗'} ${kLabels[i-1]}</span>`;
+  }
+  const bg=sc>=5?'#16a34a':sc>=4?'#d97706':'#dc2626';
+  let cleanHtml='';
+  if(cl)cleanHtml+='<span style="font-weight:700;color:#16a34a;margin-right:10px">🧹 Полы ✓</span>';
+  if(vc)cleanHtml+='<span style="font-weight:700;color:#16a34a">🧹 Пылесос ✓</span>';
+  kpiHtml+=`<div style="margin-bottom:14px;padding:16px;background:#fff;border-radius:10px;border-left:5px solid ${bg};box-shadow:0 1px 4px rgba(0,0,0,.06)">
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <b style="font-size:16px">${gN(emp)}</b>
+    <span style="font-size:18px;font-weight:900;color:${bg}">${sc}/5</span>
+   </div>
+   <div>${checks}</div>
+   ${cleanHtml?'<div style="margin-top:6px">'+cleanHtml+'</div>':''}
+   ${cmt?'<div style="margin-top:6px;color:#64748b;font-size:13px">💬 '+cmt+'</div>':''}
+  </div>`;
+ });
+ if(!kpiHtml)kpiHtml='<p style="color:#94a3b8;padding:12px">Нет оценок KPI за этот день</p>';
+
+ // Daily report Sheet 5
+ const dlSh=document.getElementById('dls_'+d)?.textContent||'—';
+ const dlS1=document.getElementById(`dl${d}s1`)?.value||'—';
+ const dlS2=document.getElementById(`dl${d}s2`)?.value||'—';
+ const dlRev=document.getElementById('dlrv_'+d)?.textContent||'—';
+ const dlRev2=document.getElementById('dlrv2_'+d)?.textContent||'—';
+ const dlX=document.getElementById(`dl${d}x`)?.value||'';
+ const dlXc=document.getElementById(`dl${d}xc`)?.value||'';
+ const dlCa=document.getElementById(`dl${d}ca`)?.checked;
+ const dlCl=document.getElementById(`dl${d}cl`)?.checked;
+ const dlVc=document.getElementById(`dl${d}vc`)?.checked;
+ const dlVi=document.getElementById(`dl${d}vi`)?.checked;
+ const dlN=document.getElementById(`dl${d}n`)?.value||'—';
+ const dlRt=document.getElementById(`dl${d}rt`)?.value;
+ const rtMap={'5':'✅ Отлично','4':'👍 Норм','3':'⚠️ Средне','2':'🔴 Проблемы'};
+ const rtText=rtMap[dlRt]||'—';
+
+ // T2 cash for this day
+ let t2Info='';
+ document.querySelectorAll('#t2Tb tr').forEach(tr=>{
+  const id=parseInt(tr.id.replace('t2_',''));
+  const td=document.getElementById(`t2d_${id}`)?.value;
+  if(parseInt(td)===d){
+   const w=document.getElementById(`t2w_${id}`)?.value||'—';
+   const tcn=document.getElementById(`t2cn_${id}`)?.value||'0';
+   const tct=document.getElementById(`t2ct_${id}`)?.value||'0';
+   const ts=document.getElementById(`t2s_${id}`)?.textContent||'0₽';
+   t2Info+=`<tr><th>Т2 сотрудники</th><td>${w}</td></tr>
+   <tr><th>Т2 наличные</th><td>${tcn}₽</td></tr>
+   <tr><th>Т2 переводы</th><td>${tct}₽</td></tr>
+   <tr><th>Т2 итого</th><td style="font-weight:800">${ts}</td></tr>`;
+  }
+ });
+
+ const ck=(v,label)=>`<span style="display:inline-block;padding:6px 14px;border-radius:8px;font-weight:700;font-size:14px;margin:3px;background:${v?'#dcfce7':'#fecaca'};color:${v?'#166534':'#991b1b'}">${v?'✓':'✗'} ${label}</span>`;
+
+ // Safe envelopes for this day
+ let safeHtml='';
+ safeEnvRows.forEach(function(id){
+  var ed=parseInt(document.getElementById('sfEd_'+id)?.value)||0;
+  if(ed!==d)return;
+  var loc=document.getElementById('sfEl_'+id)?.value==='t2'?'Т2':'Т1';
+  var who=document.getElementById('sfEw_'+id)?.value;
+  var whoN=ById(who)?.n||who||'—';
+  var amt=document.getElementById('sfEa_'+id)?.value||'0';
+  var done=document.getElementById('sfEk_'+id)?.checked;
+  var photo=document.getElementById('sfEp_'+id)?.checked;
+  var cmt=document.getElementById('sfEc_'+id)?.value||'';
+  safeHtml+='<tr><td>'+loc+'</td><td>'+whoN+'</td><td class="r" style="font-weight:700">'+F(parseInt(amt)||0)+'₽</td><td style="text-align:center">'+(done?'✅':'❌')+'</td><td style="text-align:center">'+(photo?'📷':'—')+'</td><td>'+cmt+'</td></tr>';
+ });
+
+ const html=`<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">
+<title>Отчёт ${dateStr}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;max-width:820px;margin:0 auto;padding:40px 30px;color:#1e293b;font-size:15px;line-height:1.5;background:#f8fafc}
+h1{font-size:24px;color:#0f172a;margin-bottom:6px}
+.date{font-size:20px;color:#2563eb;font-weight:800;margin-bottom:20px}
+h2{font-size:18px;margin:28px 0 14px;color:#334155;padding-bottom:6px;border-bottom:2px solid #e2e8f0}
+.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#f1f5f9;padding:12px 16px;text-align:left;border:1px solid #e2e8f0;font-weight:700;width:40%;color:#475569}
+td{padding:12px 16px;border:1px solid #e2e8f0}
+.big{font-weight:900;font-size:20px;color:#2563eb}
+.checks{margin:16px 0}
+.footer{margin-top:50px;padding-top:18px;border-top:2px solid #e2e8f0;color:#94a3b8;font-size:12px;display:flex;justify-content:space-between}
+@media print{body{padding:20px;background:#fff;font-size:13px}}
+</style></head><body>
+<h1>📝 Дневной отчёт</h1>
+<div class="date">${dateStr} — ${dayName}</div>
+
+<div class="card">
+<h2 style="margin-top:0">👥 Смена</h2>
+<table>
+<tr><th>Т1 Админ</th><td><b>${gN(adm)}</b> — ${hA}ч</td></tr>
+<tr><th>Т1 Ассистент</th><td><b>${gN(ast)}</b> — ${hS}ч</td></tr>
+${extE?`<tr><th>Т1 Доп. (${extRole})</th><td><b>${gN(extE)}</b> — ${hX}ч</td></tr>`:''}
+${t2Emps.map(t=>`<tr><th>Т2</th><td><b>${gN(t.emp)}</b> — ${t.hrs}ч</td></tr>`).join('')}
+</table></div>
+
+<div class="card">
+<h2 style="margin-top:0">💰 Касса (Т1)</h2>
+<table>
+<tr><th>Касса на открытии</th><td>${F(parseInt(cs))}₽</td></tr>
+<tr><th>Наличные приход</th><td>${F(parseInt(cn))}₽</td></tr>
+<tr><th>Переводы</th><td>${F(parseInt(ct))}₽</td></tr>
+<tr><th>Касса на закрытии</th><td style="font-weight:800">${ce}</td></tr>
+<tr><th>Выручка дня</th><td class="big">${cv}</td></tr>
+<tr><th>Касса сверена</th><td style="font-weight:700;color:${co?'#16a34a':'#dc2626'}">${co?'✓ Да':'✗ Нет'}</td></tr>
+${t2Info}
+</table></div>
+
+<div class="card">
+<h2 style="margin-top:0">⭐ KPI оценки</h2>
+${kpiHtml}
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">📋 Сводка дня</h2>
+<table>
+<tr><th>Сеансов Т1</th><td>${dlS1}</td></tr>
+<tr><th>Сеансов Т2</th><td>${dlS2}</td></tr>
+<tr><th>Выручка Т1</th><td style="font-weight:700">${dlRev}</td></tr>
+<tr><th>Выручка Т2</th><td style="font-weight:700">${dlRev2}</td></tr>
+${dlX?`<tr><th>Доп. сумма</th><td>${F(parseInt(dlX)||0)}₽${dlXc?' — '+dlXc:''}</td></tr>`:''}
+<tr><th>Замечания</th><td>${dlN}</td></tr>
+<tr><th>Общая оценка</th><td style="font-weight:800;font-size:16px">${rtText}</td></tr>
+</table>
+<div class="checks" style="margin-top:14px">
+ ${ck(dlCa,'Касса сверена')} ${ck(dlCl,'Полы')} ${ck(dlVc,'Пылесос')} ${ck(dlVi,'Видео снято')}
+</div></div>
+
+${safeHtml?`<div class="card">
+<h2 style="margin-top:0">🔐 Сейф</h2>
+<table>
+<thead><tr><th>Точка</th><th>Кто положил</th><th>Сумма</th><th>Положен</th><th>Фото</th><th>Коммент.</th></tr></thead>
+<tbody>${safeHtml}</tbody>
+</table>
+</div>`:''}
+
+<div class="footer">
+ <span>Сформировано: ${new Date().toLocaleDateString('ru-RU')} ${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span>
+ <span>YES VR — Управление ареной</span>
+</div></body></html>`;
+
+ dlFile('Отчёт_'+dateStr.replace(/\./g,'-')+'.html', html);
+}
+
+// ════════════════════════════════════════════════════
+// PERSISTENCE
+// ════════════════════════════════════════════════════
+let SK='yesvr_v4_'+Y+'_'+mm();
+let svT=null;
+function save(){clearTimeout(svT);svT=setTimeout(doSave,600);
+ document.getElementById('svI').textContent='⏳';document.getElementById('svI').style.opacity='1';}
+
+function doSave(){
+ try{
+  const d={inp:{},chk:{},sel:{},ta:{},kpi:[],t2c:[],tx1:[],tx2:[],exp:[],pur:[]};
+  document.querySelectorAll('input.ci,input[type=text],input[type=number]').forEach(el=>{if(el.id){d.inp[el.id]=el.value;if(el.dataset.manual)d.inp[el.id+'__m']='1';}});
+  document.querySelectorAll('input[type=checkbox]').forEach(el=>{if(el.id)d.chk[el.id]=el.checked;});
+  document.querySelectorAll('select').forEach(el=>{if(el.id)d.sel[el.id]=el.value;});
+  document.querySelectorAll('textarea').forEach(el=>{if(el.id)d.ta[el.id]=el.value;});
+  // KPI rows
+  kpiRows.forEach(id=>{d.kpi.push({
+   day:document.getElementById(`kd_${id}`)?.value||'',emp:document.getElementById(`ke_${id}`)?.value||'',
+   p1:document.getElementById(`k1_${id}`)?.checked||false,p2:document.getElementById(`k2_${id}`)?.checked||false,
+   p3:document.getElementById(`k3_${id}`)?.checked||false,p4:document.getElementById(`k4_${id}`)?.checked||false,
+   p5:document.getElementById(`k5_${id}`)?.checked||false,clean:document.getElementById(`kc_${id}`)?.checked||false,
+   vac:document.getElementById(`kv_${id}`)?.checked||false,
+   comment:document.getElementById(`km_${id}`)?.value||'',auto:document.getElementById(`kr_${id}`)?.dataset.auto||''});});
+  // T2 cash
+  document.querySelectorAll('#t2Tb tr').forEach(tr=>{const id=parseInt(tr.id.replace('t2_',''));
+   d.t2c.push({day:document.getElementById(`t2d_${id}`)?.value||'',who:document.getElementById(`t2w_${id}`)?.value||'',
+    cash:document.getElementById(`t2cn_${id}`)?.value||'',
+    transfer:document.getElementById(`t2ct_${id}`)?.value||'',sd:tr.dataset.sd||''});});
+  // Taxi
+  for(let p=1;p<=2;p++){document.querySelectorAll(`#txTb${p} tr`).forEach(tr=>{
+   const id=parseInt(tr.id.replace('tx_',''));
+   d[`tx${p}`].push({day:document.getElementById(`txd_${id}`)?.value||'',who:document.getElementById(`txw_${id}`)?.value||'',
+    route:document.getElementById(`txr_${id}`)?.value||'',amt:document.getElementById(`txa_${id}`)?.value||''});});}
+  document.querySelectorAll('#expTb tr').forEach(tr=>{
+   const inputs=tr.querySelectorAll('input');const sels=tr.querySelectorAll('select');
+   d.exp.push({day:sels[0]?.value||'',what:inputs[0]?.value||'',amt:inputs[1]?.value||'',ok:sels[1]?.value||''});});
+  // Purchases (закупки)
+  document.querySelectorAll('#purTb tr').forEach(tr=>{
+   var id=parseInt(tr.id.replace('pur_',''));
+   d.pur.push({day:document.getElementById('purd_'+id)?.value||'',cat:document.getElementById('purc_'+id)?.value||'',
+    amt:document.getElementById('pura_'+id)?.value||'',comment:document.getElementById('purm_'+id)?.value||''});});
+  // T2 schedule entries
+  d.t2sch=[];
+  t2SchRows.forEach(id=>{d.t2sch.push({day:document.getElementById('t2sd_'+id)?.value||'',emp1:document.getElementById('t2se1_'+id)?.value||'',role1:document.getElementById('t2sr1_'+id)?.value||'',emp2:document.getElementById('t2se2_'+id)?.value||'',role2:document.getElementById('t2sr2_'+id)?.value||'',hrs:document.getElementById('t2sh_'+id)?.value||'',note:document.getElementById('t2sn_'+id)?.value||''});});
+  // Safe: envelopes
+  d.sfEnv=[];
+  safeEnvRows.forEach(id=>{d.sfEnv.push({day:document.getElementById('sfEd_'+id)?.value||'',loc:document.getElementById('sfEl_'+id)?.value||'t1',who:document.getElementById('sfEw_'+id)?.value||'',amount:document.getElementById('sfEa_'+id)?.value||'',done:document.getElementById('sfEk_'+id)?.checked||false,photo:document.getElementById('sfEp_'+id)?.checked||false,comment:document.getElementById('sfEc_'+id)?.value||''});});
+  // Safe: collections (инкассация)
+  d.sfInc=[];
+  safeIncRows.forEach(id=>{d.sfInc.push({day:document.getElementById('sfId_'+id)?.value||'',who:document.getElementById('sfIw_'+id)?.value||'',envelopes:document.getElementById('sfIn_'+id)?.value||'',expected:document.getElementById('sfIe_'+id)?.value||'',actual:document.getElementById('sfIa_'+id)?.value||'',verified:document.getElementById('sfIv_'+id)?.checked||false,cleared:document.getElementById('sfIc_'+id)?.checked||false,photo:document.getElementById('sfIph_'+id)?.checked||false,comment:document.getElementById('sfIm_'+id)?.value||''});});
+  // Локальный кэш (всегда)
+  localStorage.setItem(SK,JSON.stringify(d));
+  localStorage.setItem('yesvr_curM',JSON.stringify({Y:Y,M:M}));
+  // Облако (если настроено)
+  if(CLOUD_ENABLED){
+   var cloudData={};cloudData[SK]=d;cloudData['_month']={Y:Y,M:M};
+   fetch(CLOUD_URL,{
+    method:'PUT',
+    headers:{'Content-Type':'application/json','X-Master-Key':CLOUD_API_KEY},
+    body:JSON.stringify(cloudData)
+   }).then(function(r){
+    var si=document.getElementById('svI');
+    if(r.ok){si.textContent='☁ облако';si.style.color='#16a34a';}
+    else{console.warn('[CLOUD] Ошибка сохранения, HTTP '+r.status);si.textContent='⚠ локально (HTTP '+r.status+')';si.style.color='#d97706';}
+    si.style.opacity='1';
+    setTimeout(function(){si.style.opacity='.4';si.style.color='';},2000);
+   }).catch(function(err){
+    console.error('[CLOUD] Ошибка сети:',err);
+    var si=document.getElementById('svI');
+    si.textContent='⚠ офлайн';si.style.color='#d97706';si.style.opacity='1';
+    setTimeout(function(){si.style.opacity='.4';si.style.color='';},2000);
+   });
+  } else {
+   document.getElementById('svI').textContent='✓ сохранено';
+   setTimeout(()=>document.getElementById('svI').style.opacity='.4',1500);
+  }
+ }catch(e){console.error(e);}
+}
+
+function applyData(d){
+ try{
+  Object.entries(d.inp||{}).forEach(([id,v])=>{if(id.endsWith('__m')){const rid=id.slice(0,-3);const el=document.getElementById(rid);if(el)el.dataset.manual='1';return;}const el=document.getElementById(id);if(el)el.value=v;});
+  Object.entries(d.chk||{}).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.checked=v;});
+  Object.entries(d.sel||{}).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v;});
+  Object.entries(d.ta||{}).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v;});
+  (d.kpi||[]).forEach(r=>addKpi(r,!!r.auto));
+  (d.t2c||[]).forEach(r=>{const sd=parseInt(r.sd)||0;if(sd)t2Ids.add(sd);addT2C(r,sd);});
+  for(let p=1;p<=2;p++)(d[`tx${p}`]||[]).forEach(r=>addTx(p,r));
+  (d.exp||[]).forEach(r=>addExp(r));
+  (d.pur||[]).forEach(r=>addPurchase(r));
+  (d.t2sch||[]).forEach(r=>addT2Sch(r));
+  (d.sfEnv||[]).forEach(r=>addSafeEnv(r));
+  (d.sfInc||[]).forEach(r=>addSafeInc(r));
+  // Migrate old T2 schedule data (one-time)
+  if(!(d.t2sch||[]).length){
+   for(var md=1;md<=DAYS;md++){
+    var me1=d.sel?.['st1_'+md],mr1=d.sel?.['sr1_'+md]||'ast';
+    var me2=d.sel?.['st2_'+md],mr2=d.sel?.['sr2_'+md]||'ast';
+    var mh=d.sel?.['sht_'+md]||'7';
+    if(me1||me2)addT2Sch({day:String(md),emp1:me1||'',role1:mr1,emp2:me2||'',role2:mr2,hrs:mh});
+   }
+  }
+  for(var dd=1;dd<=DAYS;dd++){if(document.getElementById('sx_'+dd)?.value)showExt(dd);}
+ }catch(e){console.error(e);}
+}
+
+function load(){
+ // Локальный fallback
+ try{var raw=localStorage.getItem(SK);if(raw){applyData(JSON.parse(raw));}}catch(e){}
+}
+
+function loadFromCloud(callback){
+ if(!CLOUD_ENABLED){load();callback();return;}
+ var si=document.getElementById('svI');
+ si.textContent='☁ загрузка...';si.style.opacity='1';
+ try{
+  fetch(CLOUD_URL+'/latest',{
+   headers:{'X-Master-Key':CLOUD_API_KEY}
+  }).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  .then(function(json){
+   var cloud=json.record||{};
+   if(cloud._month){Y=cloud._month.Y;M=cloud._month.M;DAYS=new Date(Y,M+1,0).getDate();SK='yesvr_v4_'+Y+'_'+mm();}
+   var data=cloud[SK];
+   if(data){
+    localStorage.setItem(SK,JSON.stringify(data));
+    localStorage.setItem('yesvr_curM',JSON.stringify({Y:Y,M:M}));
+    applyData(data);
+    si.textContent='☁ облако';si.style.color='#16a34a';
+   } else {
+    load();
+    si.textContent='☁ пусто — локально';si.style.color='#d97706';
+   }
+   setTimeout(function(){si.style.opacity='.4';si.style.color='';},2500);
+   callback();
+  }).catch(function(err){
+   console.error('[CLOUD] Ошибка загрузки из облака:',err);
+   load();
+   si.textContent='⚠ офлайн — локально';si.style.color='#d97706';
+   setTimeout(function(){si.style.opacity='.4';si.style.color='';},2500);
+   callback();
+  });
+ }catch(e){
+  console.warn('Cloud fetch error:',e);
+  load();
+  si.textContent='⚠ ошибка — локально';si.style.color='#d97706';
+  setTimeout(function(){si.style.opacity='.4';si.style.color='';},2500);
+  callback();
+ }
+}
+
+// ════════════════════════════════════════════════════
+// EVENTS
+// ════════════════════════════════════════════════════
+document.addEventListener('input',function(e){
+ if(!_appStarted||e.target.id==='authPwd')return;
+ if(e.target.id&&(e.target.id.match(/^wk\d+t[12]$/)||e.target.id.match(/^wk\d+\w+k$/)))e.target.dataset.manual='1';
+ save();
+});
+document.addEventListener('change',function(e){if(!_appStarted||e.target.id==='authPwd')return;save();});
+let sx=0;
+document.querySelector('.cnt').addEventListener('touchstart',e=>{sx=e.changedTouches[0].screenX},{passive:true});
+document.querySelector('.cnt').addEventListener('touchend',e=>{
+ const d=sx-e.changedTouches[0].screenX;if(Math.abs(d)>80){if(d>0&&cur<8)go(cur+1);else if(d<0&&cur>0)go(cur-1);}
+},{passive:true});
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+var _appStarted=false;
+function startApp(){
+ if(_appStarted)return;_appStarted=true;
+ // Restore saved month from localStorage (быстрый кэш)
+ try{var _cm=localStorage.getItem('yesvr_curM');if(_cm){var _o=JSON.parse(_cm);Y=_o.Y;M=_o.M;DAYS=new Date(Y,M+1,0).getDate();SK='yesvr_v4_'+Y+'_'+mm();}}catch(e){}
+ // Migrate old key format (one-time, safe)
+ try{if(!localStorage.getItem('yesvr_curM')){var _old=localStorage.getItem('yesvr_v4_feb26');if(_old&&!localStorage.getItem(SK)){localStorage.setItem(SK,_old);}}}catch(e){}
+ initTabs();
+ renderSchedule();renderKPI();renderCash();renderSalary();renderTaxi();renderDaily();renderWeekly();renderAnalytics();renderSafe();renderInstructions();
+ document.getElementById('mPill').textContent=mLabel();
+ // Загрузка данных: облако → localStorage fallback
+ loadFromCloud(function(){
+  document.getElementById('mPill').textContent=mLabel();
+  recalcAll();
+  if(!CLOUD_ENABLED){document.getElementById('cloudWarn').style.display='inline';}
+ });
+}
+// Если уже авторизован (sessionStorage) — запускаем сразу
+if(sessionStorage.getItem('yesvr_auth')==='1'){startApp();}
+</script>
+</body>
+</html>
